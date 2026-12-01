@@ -14,13 +14,6 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 
-/**
- * Piezas JWT del resource server:
- *  - JwtDecoder: valida la firma HS256 con la clave "jwt.secret".
- *  - JwtAuthenticationConverter: convierte el claim "roles" (["ADMIN"] o "ADMIN")
- *    en authorities ROLE_ADMIN / ROLE_USER, que es lo que entiende hasRole(...).
- * El nombre del usuario autenticado (Authentication.getName()) es el claim "sub".
- */
 @Configuration
 public class JwtConfig {
 
