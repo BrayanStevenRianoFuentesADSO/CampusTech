@@ -1,27 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/login.css">
+    <link rel="icon" href="assets/favicon.png" type="image/x-icon">
     <title>CampusTech</title>
 </head>
 
 <body>
 
     <section class="body__img_container">
-        <img src="" alt="" class="body__img">
+        <img src="assets/banner_login_img.png" alt="Ilustración tecnológica de CampusTech" class="body__img">
     </section>
 
     <form action="" class="login__form">
         
         <div class="form__container">
-            <h2 class="form__title">Inicia Sesion</h2>
-            <label for="email">Correo Electronico</label>
-            <input type="text" class="form__input" id="input_email" name="email">
+            <div class="form__title">CampusTech</div>
+            <h2 class="form__subtitle">Inicia Sesion</h2>
+            <label for="input_email">Correo Electronico</label>
+            <input type="text" class="form__input" id="input_email" name="email" placeholder="Correo Electronico" required>
 
-            <label for="password">Contraseña</label>
-            <input type="text" class="form__input" id="input_password" name="password">
+            <label for="input_password"">Contraseña</label>
+            <input type="text" class="form__input" id="input_password" name="password" placeholder="Contraseña" required>
 
             <button class="form__login_button">Iniciar Sesion</button>
 
