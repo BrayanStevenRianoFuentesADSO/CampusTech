@@ -75,3 +75,11 @@ Este archivo registra las asistencias de IA que intervienen en el proyecto, incl
 - Archivos de esta rama: frontend/app.html, frontend/css/styles.css, frontend/js/config.js, frontend/js/api.js, frontend/js/session.js, frontend/js/ui.js, frontend/js/app.js, frontend/js/views/catalog.js, frontend/js/views/workshop.js, frontend/js/views/enrollments.js, AI_USAGE.md.
 - Integración pendiente: app.html espera que el login guarde la sesión con saveSession() de js/session.js (clave localStorage «campustech.session», con token, name, email y role) y redirija a app.html.
 - Validaciones aplicadas: node --check de todos los módulos y búsqueda de referencias al código retirado. Las vistas conservadas no cambiaron su lógica respecto a la revisión en navegador anterior; esta versión recortada no se ejecutó en un navegador.
+
+## 2026-12-02 — Propuesta de login animado (rama local feat/cristian-login-propuesta)
+
+- Agente/modelo: Claude Code (Claude Opus 5.5).
+- Prompt utilizado (resumen fiel): generar el login como propuesta usando las skills de tools/claude-campustech-frontend y también GSAP y three.js, siempre que siga los lineamientos del proyecto; impactante, animado, minimalista y con la paleta de colores.
+- Decisiones del usuario: sin librerías (GSAP y three.js contradicen las skills del paquete y el «JS puro» del documento, así que el efecto se hizo con Canvas 2D, CSS y Web Animations API); la propuesta va en una rama local propia porque el login es tarea de otro integrante.
+- Cambio: frontend/index.html, frontend/css/login.css, frontend/js/login.js y frontend/js/login-scene.js. Plano de puntos en perspectiva que ondula y sigue al ratón, con algunos puntos lima pulsando; titular revelado por líneas, formulario con entrada suave, error animado y salida breve antes de redirigir. Con movimiento reducido no hay animaciones y la escena se dibuja fija. Mantiene el contrato de sesión de js/session.js y POST /api/auth/login.
+- Validaciones aplicadas: node --check de los módulos; script con Node (fuera del repositorio) que ejecuta la escena sobre un canvas simulado en 810×900 y 375×420 y comprueba que los puntos quedan dentro del lienzo y bajo el titular, y que el bucle de animación continúa. La página se abrió en Brave para revisión del usuario; el agente no la vio renderizada.

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión · CampusTech</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/login.css">
+  <script type="module" src="js/login.js"></script>
+</head>
+<body>
+  <main class="login">
+    <section class="login-intro" aria-labelledby="intro-title">
+      <canvas id="scene" class="login-scene" aria-hidden="true"></canvas>
+      <p class="brand">Campus<span>Tech</span></p>
+      <h1 id="intro-title" class="login-title">
+        <span class="line"><span>Talleres y</span></span>
+        <span class="line"><span>mentorías</span></span>
+        <span class="line"><span class="accent">técnicas.</span></span>
+      </h1>
+      <p class="login-lead">Aprende con mentores de tu campus en sesiones prácticas de cupo limitado.</p>
+    </section>
+
+    <form id="login-form" class="login-form">
+      <p class="eyebrow">Acceso</p>
+      <h2>Iniciar sesión</h2>
+      <div id="login-error" class="alert" role="alert"></div>
+      <div class="field">
+        <label for="email">Correo electrónico</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+      <p class="hint">Las cuentas las crea un administrador. No hay registro público.</p>
+    </form>
+  </main>
+</body>
+</html>
