@@ -4,26 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Iniciar sesión · CampusTech</title>
+  <meta name="description" content="Accede a CampusTech para inscribirte en talleres y mentorías técnicas de tu campus.">
+  <meta name="theme-color" content="#111419">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/login.css">
   <script type="module" src="js/login.js"></script>
 </head>
-<body>
+<body class="login-page">
   <main class="login">
-    <section class="login-intro" aria-labelledby="intro-title">
-      <canvas id="scene" class="login-scene" aria-hidden="true"></canvas>
-      <p class="brand">Campus<span>Tech</span></p>
-      <h1 id="intro-title" class="login-title">
-        <span class="line"><span>Talleres y</span></span>
-        <span class="line"><span>mentorías</span></span>
-        <span class="line"><span class="accent">técnicas.</span></span>
-      </h1>
-      <p class="login-lead">Aprende con mentores de tu campus en sesiones prácticas de cupo limitado.</p>
+    <section class="login-stage" aria-labelledby="login-title">
+      <header class="stage-top">
+        <p class="brand">Campus<span>Tech</span></p>
+        <p class="stage-clock"><span class="sr-only">Hora local: </span><time id="clock"></time></p>
+      </header>
+
+      <div id="board" class="board" aria-hidden="true"></div>
+
+      <div class="stage-copy">
+        <h1 id="login-title">Talleres y mentorías técnicas para estudiantes del campus.</h1>
+        <button id="board-toggle" type="button" class="board-toggle" aria-pressed="false">Pausar letrero</button>
+      </div>
     </section>
 
     <form id="login-form" class="login-form">
-      <p class="eyebrow">Acceso</p>
-      <h2>Iniciar sesión</h2>
+      <h2>Entra a tu cuenta</h2>
       <div id="login-error" class="alert" role="alert"></div>
       <div class="field">
         <label for="email">Correo electrónico</label>
@@ -33,8 +37,8 @@
         <label for="password">Contraseña</label>
         <input id="password" name="password" type="password" autocomplete="current-password" required>
       </div>
-      <button type="submit" class="btn btn-primary btn-block">Entrar</button>
-      <p class="hint">Las cuentas las crea un administrador. No hay registro público.</p>
+      <button type="submit" class="btn btn-primary btn-block"><span>Entrar</span><span class="btn-arrow" aria-hidden="true">→</span></button>
+      <p class="form-note">¿Aún sin cuenta? Las crea un administrador del campus.</p>
     </form>
   </main>
 </body>

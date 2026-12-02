@@ -1,89 +1,119 @@
-/* Login: tinta con plano de puntos animado a la izquierda, papel con el formulario a la derecha. */
+/* Login: letrero de paletas sobre tinta y formulario sobre papel. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
 .login {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
-  transition: opacity 240ms var(--ease-in), transform 240ms var(--ease-in);
+  transition: opacity 240ms var(--ease-in);
 }
-body.is-leaving .login { opacity: 0; transform: translateY(-6px); }
+body.is-leaving .login { opacity: 0; }
 
-.login-intro {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 26rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  padding: 1.75rem 1.25rem 2rem;
+/* Escenario de tinta */
+.login-stage {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 2rem;
+  padding: 1.25rem 1rem 1.5rem;
   background: var(--ink);
   color: var(--white);
 }
-.login-scene {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  animation: fade-in 380ms var(--ease-out) both;
+.stage-top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.stage-clock {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: .9rem; color: var(--soft); letter-spacing: .08em;
 }
 
-.login-title {
-  font-size: clamp(2.75rem, 11vw, 6.25rem);
-  line-height: .98;
-  letter-spacing: -.05em;
+.board {
+  align-self: center;
+  display: grid;
+  gap: .35rem;
+  container-type: inline-size;
 }
-.login-title .line { display: block; overflow: hidden; padding-bottom: .08em; }
-.login-title .line > span { display: inline-block; animation: line-up 380ms var(--ease-out) both; }
-.login-title .line:nth-child(2) > span { animation-delay: 70ms; }
-.login-title .line:nth-child(3) > span { animation-delay: 140ms; }
-.login-title .accent { color: var(--lime); }
-
-.login-lead {
-  margin-top: auto;
-  max-width: 34ch;
-  color: var(--soft);
-  animation: fade-up 320ms var(--ease-out) 220ms both;
+.board-row { display: grid; grid-template-columns: repeat(14, 1fr); gap: .25rem; }
+.flap {
+  position: relative;
+  aspect-ratio: 5 / 7;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 3px;
+  background: linear-gradient(var(--ink-2) 50%, #161a20 50%);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 4.6cqi;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--white);
 }
+.flap::after { /* bisagra de la paleta */
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--ink);
+}
+.flap > span { display: block; transform-origin: 50% 50%; }
+.board-row--accent .flap { color: var(--lime); }
 
+.stage-copy { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; }
+.stage-copy h1 {
+  max-width: 22ch;
+  font-size: clamp(1.35rem, 3.2vw, 2.1rem);
+  font-weight: 650;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+.board-toggle {
+  min-height: 44px; padding: 0 .9rem;
+  font: inherit; font-size: .85rem; color: var(--soft);
+  background: none; border: 1px solid var(--ink-line); border-radius: var(--radius); cursor: pointer;
+  transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+.board-toggle:hover { color: var(--white); border-color: var(--soft); }
+.board-toggle[hidden] { display: none; }
+.login-stage :focus-visible { outline-color: var(--lime); }
+
+/* Formulario sobre papel */
 .login-form {
   display: grid;
-  gap: 1.1rem;
+  gap: 1.25rem;
   align-content: center;
   width: 100%;
-  max-width: 26rem;
+  max-width: 25rem;
   margin: 0 auto;
-  padding: 2.5rem 1.25rem;
-  animation: fade-up 320ms var(--ease-out) 160ms both;
+  padding: 2.5rem 1rem 3rem;
+  animation: fade-up 320ms var(--ease-out) 280ms both;
 }
-.login-form .eyebrow { margin-bottom: -.75rem; }
-.login-form h2 { font-size: 2.25rem; letter-spacing: -.035em; }
+.login-form h2 { font-size: clamp(2rem, 6vw, 2.75rem); letter-spacing: -.04em; margin-bottom: .25rem; }
 .login-form input {
   width: 100%;
-  min-height: 48px;
-  padding: .65rem .8rem;
+  min-height: 52px;
+  padding: .7rem 0;
   font: inherit;
+  font-size: 1.05rem;
   color: var(--ink);
-  background: var(--white);
-  border: 1.5px solid var(--muted);
-  border-radius: var(--radius);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--muted);
+  border-radius: 0;
   transition: border-color 150ms var(--ease-out);
 }
-.login-form input:hover { border-color: var(--ink); }
-.btn-block { width: 100%; min-height: 52px; font-size: 1.05rem; }
-.hint { font-size: .85rem; color: var(--muted); }
+.login-form input:hover, .login-form input:focus { border-bottom-color: var(--ink); }
+.login-form input:focus-visible { outline-offset: 4px; }
 
-@keyframes line-up { from { transform: translateY(105%); } }
+.btn-block { width: 100%; min-height: 56px; justify-content: space-between; padding: 0 1.25rem; font-size: 1.05rem; margin-top: .5rem; }
+.btn-arrow { transition: transform 180ms var(--ease-out); }
+.btn-block:hover:not(:disabled) .btn-arrow { transform: translateX(4px); }
+.form-note { font-size: .9rem; color: var(--muted); }
+
 @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } }
-@keyframes fade-in { from { opacity: 0; } }
 
 @media (min-width: 900px) {
-  .login { grid-template-columns: 1.3fr 1fr; }
-  .login-intro { min-height: auto; padding: 3rem; }
+  .login { grid-template-columns: 1.4fr 1fr; }
+  .login-stage { padding: 2rem 3rem 2.5rem; }
   .login-form { padding: 3rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .login-scene, .login-title .line > span, .login-lead, .login-form { animation: none; }
+  .login-form { animation: none; }
   .login { transition: none; }
 }
