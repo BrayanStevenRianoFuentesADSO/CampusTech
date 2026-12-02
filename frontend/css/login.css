@@ -1,95 +1,105 @@
-/* Login editorial: papel, el nombre enorme cortado por el borde izquierdo y el formulario al lado. */
-.sr-only {
-  position: absolute; width: 1px; height: 1px; overflow: hidden;
-  clip: rect(0 0 0 0); white-space: nowrap;
+/* Login — agenda de la semana sobre tinta, formulario sobre papel. */
+.login-page {
+  --display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --gutter: 2.25rem; /* columna de horas */
 }
 
-.login {
-  --gutter: 1rem;
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: 1.25rem var(--gutter) 2.5rem;
-  overflow: hidden; /* el corte del nombre ocurre aquí, no en la página */
-  transition: opacity 240ms var(--ease-in);
-}
-body.is-leaving .login { opacity: 0; }
+.login { display: grid; min-height: 100vh; min-height: 100dvh; transition: opacity 240ms var(--ease-in); }
+.is-leaving .login { opacity: 0; }
 
-/* Cabecera: una línea en serif arriba, el nombre abajo */
-.masthead { container-type: inline-size; }
-.masthead h1 { font: inherit; overflow-wrap: normal; }
-.masthead-what {
-  display: block;
-  max-width: 17ch;
-  font-family: "Sitka Text", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  font-size: clamp(1.05rem, .9rem + .6vw, 1.35rem);
-  line-height: 1.3;
+/* Panel de tinta */
+.login-panel {
+  display: flex; flex-direction: column; min-width: 0;
+  padding: 1.25rem 1rem 1.5rem; background: var(--ink); color: var(--white);
 }
-.masthead-name {
-  display: block;
-  /* sale del margen: el borde de la página corta la C y la T */
-  margin: 2.5rem 0 -.08em calc(-1 * var(--gutter) - .12em);
-  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 27cqi; /* "Campus" ocupa ~90 % de la columna */
-  font-weight: 700;
-  letter-spacing: -.045em;
-  line-height: 1;
-  white-space: nowrap;
+.login-panel :focus-visible { outline-color: var(--lime); }
+.login-panel-top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.login-panel .brand { font-family: var(--display); }
+.agenda-week { font-family: var(--mono); font-size: .75rem; color: var(--soft); white-space: nowrap; }
+.login-panel h1 {
+  max-width: 17ch; margin: 1.25rem 0 1.5rem;
+  font-family: var(--display); font-size: clamp(1.5rem, 1rem + 2.2vw, 2.75rem);
+  font-weight: 600; letter-spacing: -.025em; line-height: 1.1;
 }
-/* Cada línea es una máscara; el relleno inferior deja sitio a la "p" */
-.masthead-name .line { display: block; overflow: hidden; padding-bottom: .16em; margin-bottom: -.16em; }
-.masthead-name .line > span { display: block; animation: name-rise 380ms var(--ease-out) both; }
-.masthead-name .line + .line > span { animation-delay: 70ms; }
-@keyframes name-rise { from { transform: translateY(116%); } }
 
-/* Formulario */
-.login-form {
-  display: grid;
-  gap: 1.25rem;
-  max-width: 22rem;
-  margin-top: 3rem;
-  padding-top: 1.1rem;
-  border-top: 2px solid var(--ink);
+/* Agenda */
+.agenda { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.agenda-head, .agenda-body { display: grid; grid-template-columns: var(--gutter) repeat(5, minmax(0, 1fr)); }
+
+.agenda-date {
+  display: flex; flex-direction: column; gap: .15rem; padding: .45rem .4rem .6rem;
+  border-left: 1px solid var(--ink-line); border-top: 2px solid transparent; line-height: 1;
 }
-.login-form h2 { font-size: 1.5rem; letter-spacing: -.025em; }
-/* vacío no ocupa sitio (ni su hueco de grid), pero sigue en el árbol para role="alert" */
-.login-form .alert:empty { padding: 0; border: 0; margin-bottom: -1.25rem; }
+.agenda-weekday { font-family: var(--mono); font-size: .6875rem; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+.agenda-daynum { font-family: var(--display); font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.agenda-date.is-today { border-top-color: var(--lime); background: var(--ink-2); }
+.agenda-date.is-today .agenda-daynum { color: var(--lime); }
+
+.agenda-body { position: relative; flex: 1 0 auto; height: clamp(10rem, 34vh, 22rem); }
+.agenda-rule { position: absolute; left: var(--gutter); right: 0; height: 1px; background: var(--ink-line); }
+.agenda-hours { position: relative; }
+.agenda-hours span {
+  position: absolute; right: .4rem; transform: translateY(-50%);
+  font-family: var(--mono); font-size: .625rem; line-height: 1; color: var(--soft);
+}
+.agenda-hours span:nth-child(even) { display: none; } /* en móvil, una etiqueta cada dos horas */
+.agenda-day { position: relative; border-left: 1px solid var(--ink-line); }
+.agenda-day.is-today { background: var(--ink-2); }
+
+/* El bloque reserva el hueco entre líneas; el relleno es lo que se enciende */
+.agenda-block { position: absolute; left: 3px; right: 2px; z-index: 1; padding: 2px 0 1px; }
+.agenda-fill {
+  height: 100%; overflow: hidden; padding: .3rem .4rem;
+  background: var(--lime); color: var(--ink); border-radius: 2px;
+  font-size: 0; font-weight: 650; line-height: 1.2; /* etiquetas solo desde 600px */
+}
+.agenda-fill--mentoring { background: none; border: 1.5px solid var(--lime); }
+
+.agenda-now {
+  position: absolute; left: 0; right: 0; z-index: 2; height: 2px; margin-top: -1px;
+  background: var(--lime); box-shadow: 0 0 0 1px var(--ink); /* filete de tinta: se distingue sobre un bloque lima */
+}
+.agenda-now::before {
+  content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 1px var(--ink);
+}
+
+.agenda-legend { display: flex; gap: 1.25rem; margin: .9rem 0 0 var(--gutter); font-size: .75rem; color: var(--soft); }
+.agenda-key { display: inline-flex; align-items: center; gap: .45rem; }
+.agenda-key::before { content: ""; width: .7rem; height: .7rem; border-radius: 2px; background: var(--lime); }
+.agenda-key--mentoring::before { background: none; border: 1.5px solid var(--lime); }
+
+/* Formulario sobre papel */
+.login-side { display: flex; align-items: center; justify-content: center; min-width: 0; padding: 2rem 1rem 3rem; }
+.login-form { display: flex; flex-direction: column; gap: 1.1rem; width: 100%; max-width: 22rem; }
+.login-form h2 { font-family: var(--display); font-size: 1.5rem; font-weight: 650; letter-spacing: -.02em; }
 .login-form input {
-  width: 100%;
-  min-height: 48px;
-  padding: .6rem 0;
-  font: inherit;
-  font-size: 1.05rem;
-  color: var(--ink);
-  background: transparent;
-  border: 0;
-  border-bottom: 2px solid var(--muted);
-  border-radius: 0;
-  transition: border-color 150ms var(--ease-out);
+  width: 100%; min-height: 48px; padding: .6rem .75rem;
+  font: inherit; color: var(--ink); background: var(--white);
+  border: 1.5px solid var(--muted); border-radius: var(--radius);
 }
-.login-form input:hover, .login-form input:focus { border-bottom-color: var(--ink); }
-.login-form input:focus-visible { outline-offset: 4px; }
-
-.btn-block { width: 100%; min-height: 56px; justify-content: space-between; padding: 0 1.25rem; font-size: 1.05rem; margin-top: .5rem; }
-.btn-arrow { transition: transform 180ms var(--ease-out); }
-.btn-block:hover:not(:disabled) .btn-arrow { transform: translateX(4px); }
-.form-note { font-size: .9rem; color: var(--muted); }
+.login-form input:hover { border-color: var(--ink); }
+.login-form .btn { width: 100%; min-height: 48px; margin-top: .25rem; }
+/* Vacía no ocupa sitio, pero sigue en el árbol para que role="alert" anuncie el error. */
+.login-form .alert:empty { padding: 0; border: 0; margin-bottom: -1.1rem; }
+.form-note { padding-top: 1rem; border-top: 1px solid var(--line); font-size: .875rem; color: var(--muted); }
 
 @media (min-width: 600px) {
-  .login { --gutter: clamp(1.5rem, 4vw, 3.5rem); padding-top: 2rem; padding-bottom: 3rem; }
+  .login-page { --gutter: 3rem; }
+  .login-panel { padding: 1.75rem 2rem 2rem; }
+  .agenda-hours span { font-size: .6875rem; }
+  .agenda-hours span:nth-child(even) { display: block; }
+  .agenda-date { padding: .55rem .6rem .75rem; }
+  .agenda-daynum { font-size: 1.375rem; }
+  .agenda-block { left: 4px; right: 3px; }
+  .agenda-fill { font-size: .6875rem; }
 }
 
 @media (min-width: 900px) {
-  .login {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 21rem;
-    column-gap: clamp(2rem, 5vw, 5rem);
-  }
-  .masthead h1 { height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
-  /* el pie del formulario cae sobre la línea base de "Tech" */
-  .login-form { align-self: end; margin-top: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .masthead-name .line > span { animation: none; }
-  .login { transition: none; }
+  .login { grid-template-columns: minmax(0, 1.5fr) minmax(22rem, 1fr); }
+  .login-panel { padding: clamp(1.75rem, 3vw, 3rem); }
+  .login-panel h1 { margin: clamp(1.5rem, 6vh, 3.5rem) 0 clamp(1.5rem, 5vh, 2.75rem); }
+  .agenda-body { height: auto; min-height: 18rem; }
+  .login-side { padding: 2rem clamp(1.5rem, 4vw, 4rem); }
 }
