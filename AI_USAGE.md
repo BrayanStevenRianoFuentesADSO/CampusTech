@@ -125,3 +125,10 @@ Este archivo registra las asistencias de IA que intervienen en el proyecto, incl
 - Prompt utilizado: comentario de un compañero que el usuario trajo: los campos de correo y contraseña se confunden con el fondo del formulario, y el rango «30 nov – 4 dic» debería cambiarse o quitarse. Luego, «hazlo».
 - Cambio: los campos tienen fondo blanco en reposo (antes era transparente); el foco sigue marcado con el borde de 2 px en tinta. Se quitó de la cabecera el rango de fechas de la semana, porque la agenda ya muestra cada día con su número. Archivos: frontend/css/login.css, frontend/index.html, frontend/js/login.js, frontend/js/login-agenda.js. También se actualizó la copia publicada en GitHub Pages (repositorio propio del usuario, crisolano/campustech-login-prototipo).
 - Validaciones aplicadas: node --check de ambos módulos, búsqueda de referencias al rango retirado y el script de comprobación de weekState y de los estados de login.js. No se vio renderizado; se abrió en Brave para revisión del usuario.
+
+## 2026-12-02 — Campos del login sin borde negro
+
+- Agente/modelo: Claude Code (Claude Opus 5.5).
+- Prompt utilizado: «quita el borde negro de los cuadros para ingresar credenciales».
+- Cambio: el borde de los campos en reposo pasa a la línea clara del papel (#D9D4C7) y al pasar el cursor a gris claro; el foco ya no usa tinta, sino un borde gris (#59616B) de 2 px, para que siga viéndose qué campo está activo. El estado de error mantiene el rojo. Archivo: frontend/css/login.css. Se actualizó también la copia en GitHub Pages.
+- Validaciones aplicadas: revisión del CSS. No se vio renderizado; se abrió en Brave para revisión del usuario.
