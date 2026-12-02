@@ -1,0 +1,77 @@
+# Registro de uso de IA
+
+Este archivo registra las asistencias de IA que intervienen en el proyecto, incluidos los paquetes de herramientas creados para su frontend.
+
+## 2026-12-02 — Paquete local de Claude Code para el frontend
+
+- Agente/modelo: Codex (GPT-6).
+- Prompts utilizados:
+  - «Quiero que me armes un paquete de herramientas y skills para Claude en el formato de tu preferencia para que desarrolle el frontend de este proyecto, que solo se use en el chat que yo elija y el directorio del proyecto, quiero que sea minimalista, que tenga animaciones limpias, y sobre todo que se vea impactante, innovador y revolucionario».
+  - «Continúa con la creación del paquete de herramientas y skills para Claude Code que definimos en esta conversación. Debe quedar limitado al chat y directorio del proyecto que yo elija. Usa el documento de requisitos adjunto como referencia».
+  - «C:\Users\solan\Documents\proyectos\springboot\proyecto springboot\CampusTech este es el proyecto».
+- Referencia funcional: documento de requisitos del proyecto adjunto, especialmente la especificación del frontend y el entregable AI_USAGE.md.
+- Archivos intervenidos:
+  - tools/claude-campustech-frontend/.claude-plugin/plugin.json
+  - tools/claude-campustech-frontend/README.md
+  - tools/claude-campustech-frontend/Start-CampusTechClaude.ps1
+  - tools/claude-campustech-frontend/skills/frontend-workflow/SKILL.md
+  - tools/claude-campustech-frontend/skills/visual-design/SKILL.md
+  - tools/claude-campustech-frontend/skills/api-jwt/SKILL.md
+  - tools/claude-campustech-frontend/skills/motion-accessibility/SKILL.md
+  - tools/claude-campustech-frontend/skills/frontend-review/SKILL.md
+  - AI_USAGE.md
+- Validaciones aplicadas: inspección del estado inicial del repositorio y de su estructura; revisión de la documentación oficial de Claude Code para el formato de plugin, skills de invocación manual, carga por sesión y modo restringido; revisión estática de los archivos del paquete. No se ejecutaron pruebas, compilación, servidor local ni «claude plugin validate».
+- Alcance: no se editaron clases Java, configuración Spring, Gradle ni base de datos. El paquete reserva el código de interfaz para frontend/ y carga sus skills solo desde el lanzador de sesión.
+
+## 2026-12-02 — Corrección del selector de Claude Code
+
+- Agente/modelo: Codex (GPT-6).
+- Prompt utilizado: captura enviada por el usuario mostrando el error al ejecutar Start-CampusTechClaude.ps1.
+- Causa: Get-Command devolvía dos ejecutables llamados claude; el lanzador tomaba Source como arreglo y PowerShell intentaba ejecutarlo como una sola ruta.
+- Archivos intervenidos: tools/claude-campustech-frontend/Start-CampusTechClaude.ps1 y AI_USAGE.md.
+- Validaciones aplicadas: se confirmó que PowerShell descubre dos rutas y que la ruta de WinGet responde con Claude Code 2.1.317, compatible con el mínimo configurado. No se inició otra sesión de Claude ni se ejecutaron pruebas o compilaciones.
+
+## 2026-12-02 — Primera versión del frontend estático
+
+- Agente/modelo: Claude Code (Claude Opus 5.5), app de escritorio, siguiendo el README y las skills de tools/claude-campustech-frontend.
+- Prompts utilizados (resumen fiel):
+  - Seguir el README y la skill frontend-workflow; trabajar solo en frontend/ y AI_USAGE.md; no tocar backend ni Gradle; revisar la estructura y pedir aprobación antes de editar o ejecutar comandos.
+  - Crear el frontend en frontend/ guiado por el README, las skills y el documento de requisitos (pegado en el chat); entrevistar con una pregunta por mensaje; presentar un plan y esperar aprobación; implementar por etapas.
+  - Decisiones de la entrevista: index.html (login) + app.html con secciones por hash; papel claro con barra de tinta; catálogo como lista editorial por fecha; detalle en vista propia; navegación inferior fija en móvil; inscribirse directo y cancelar con confirmación; Usuarios solo con formulario de creación; JSON en inglés, interfaz en español y estados PROGRAMADO/EN_CURSO/FINALIZADO/CANCELADO.
+  - «Aprobado, empieza».
+- Archivos intervenidos:
+  - frontend/index.html, frontend/app.html, frontend/css/styles.css
+  - frontend/js/config.js, frontend/js/api.js, frontend/js/session.js, frontend/js/ui.js, frontend/js/login.js, frontend/js/app.js
+  - frontend/js/views/catalog.js, frontend/js/views/workshop.js, frontend/js/views/workshop-form.js, frontend/js/views/enrollments.js, frontend/js/views/users.js
+  - AI_USAGE.md
+- Supuestos de contrato (el backend aún no tiene controladores ni DTOs): API en http://localhost:8080; login {email, password} → {token, type, email, name, role}; taller con id, title, description, mentor, category, dateTime, maxCapacity, occupiedSeats/availableSeats, status; inscripciones con workshopId o workshop.id y enrolledAt; creación de usuarios en POST /api/users (configurable en js/config.js).
+- Validaciones aplicadas: revisión estática del código contra la checklist de la skill frontend-review (alcance, sin dependencias, datos del servidor insertados como texto, reglas de inscripción, foco y reduced motion). No se ejecutó el frontend, ni un servidor local, ni pruebas, ni se probó contra la API, que todavía no existe.
+- Alcance: no se modificaron archivos del backend, Gradle, configuración ni el paquete tools/.
+
+## 2026-12-02 — Revisión del frontend en navegador
+
+- Agente/modelo: Claude Code (Claude Opus 5.5).
+- Prompt utilizado: «Sí, revísalo» (aprobación para abrir frontend/ en el navegador integrado y revisar el diseño).
+- Método: servidor estático local temporal (python -m http.server 5500 sobre frontend/) y navegador integrado de la app. Como el backend aún no tiene endpoints, las vistas autenticadas se probaron sustituyendo fetch en la consola del navegador con datos simulados; esa simulación no se guardó en el código.
+- Comprobado: login con error de red/CORS; catálogo, filtros y estado vacío; detalle USER con inscribirse, cancelar con diálogo (foco inicial en «Volver») y avisos; Mis inscripciones; ADMIN con cambio de estado (PATCH con cabecera Bearer), crear y editar taller, inscritos, creación de usuario con éxito y con error 409; bloqueo visual de rutas por rol; vista móvil 375 px sin scroll horizontal y con barra inferior.
+- Correcciones:
+  - frontend/app.html, frontend/js/ui.js, frontend/js/views/workshop.js: id duplicado «status» entre el selector de estado y la zona de avisos (los avisos se escribían dentro del selector); las zonas pasan a toast-status/toast-alert y el selector a w-status.
+  - frontend/js/views/workshop.js: la lista de inscritos sale de la columna principal para que en móvil el panel de acciones aparezca antes.
+- No verificado: integración con la API real, CORS real, lectores de pantalla y dispositivos físicos.
+
+## 2026-12-02 — Modo demo del frontend
+
+- Agente/modelo: Claude Code (Claude Opus 5.5).
+- Prompts utilizados: «dame las credenciales de prueba para poder acceder» (no existen: el ADMIN inicial se define en el .env del backend y aún no hay endpoint de login) y «Sí, modo demo».
+- Cambio: modo demo explícito y señalado, activado solo con los botones «Demo como USER» / «Demo como ADMIN» del login. Simula la API en sessionStorage con las reglas del documento (inscripción solo en PROGRAMADO con cupo y sin duplicado, cancelación solo en PROGRAMADO, permisos por rol, 400/403/404/409). Muestra un aviso permanente de datos simulados y se borra al cerrar sesión. Con una sesión real el cliente sigue usando solo la API.
+- Archivos intervenidos: frontend/js/demo.js (nuevo), frontend/js/api.js, frontend/js/login.js, frontend/js/app.js, frontend/index.html, frontend/app.html, frontend/css/styles.css, AI_USAGE.md.
+- Validaciones aplicadas: script de comprobación con Node (fuera del repositorio) sobre las reglas de demo.js, que pasó; node --check de los módulos modificados; el servidor local sirve demo.js. La interfaz se abrió en Brave para revisión manual del usuario; no se inspeccionó desde este agente.
+
+## 2026-12-02 — Recorte al alcance de la rama feat/cristian-frontend-user
+
+- Agente/modelo: Claude Code (Claude Opus 5.5).
+- Prompts utilizados: el usuario indicó su tarea («Frontend: Catálogo e inscripciones — Rama: feat/cristian-frontend-user — Listado y filtros de talleres, detalle, cupos disponibles, inscripción, cancelación, mis inscripciones y visualización de asistentes para ADMIN») y preguntó si el trabajo se había salido de ese marco; respuesta «Sí, recorta».
+- Cambio: rama nueva desde main solo con el alcance asignado. Se dejaron fuera el login (index.html, login.js; lo desarrolla otra rama), la gestión ADMIN de talleres (crear, editar y cambiar estado), la creación de usuarios y el modo demo. Ese trabajo sigue en la rama feat/cristian-front y en un git stash local; no forma parte de esta rama, así que las entradas anteriores de este registro que lo mencionan describen trabajo de esa otra rama.
+- Archivos de esta rama: frontend/app.html, frontend/css/styles.css, frontend/js/config.js, frontend/js/api.js, frontend/js/session.js, frontend/js/ui.js, frontend/js/app.js, frontend/js/views/catalog.js, frontend/js/views/workshop.js, frontend/js/views/enrollments.js, AI_USAGE.md.
+- Integración pendiente: app.html espera que el login guarde la sesión con saveSession() de js/session.js (clave localStorage «campustech.session», con token, name, email y role) y redirija a app.html.
+- Validaciones aplicadas: node --check de todos los módulos y búsqueda de referencias al código retirado. Las vistas conservadas no cambiaron su lógica respecto a la revisión en navegador anterior; esta versión recortada no se ejecutó en un navegador.
