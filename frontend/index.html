@@ -5,26 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Iniciar sesión · CampusTech</title>
   <meta name="description" content="Accede a CampusTech para inscribirte en talleres y mentorías técnicas de tu campus.">
-  <meta name="theme-color" content="#111419">
+  <meta name="theme-color" content="#f4f1e9">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/login.css">
   <script type="module" src="js/login.js"></script>
 </head>
 <body class="login-page">
   <main class="login">
-    <section class="login-stage" aria-labelledby="login-title">
-      <header class="stage-top">
-        <p class="brand">Campus<span>Tech</span></p>
-        <p class="stage-clock"><span class="sr-only">Hora local: </span><time id="clock"></time></p>
-      </header>
-
-      <div id="board" class="board" aria-hidden="true"></div>
-
-      <div class="stage-copy">
-        <h1 id="login-title">Talleres y mentorías técnicas para estudiantes del campus.</h1>
-        <button id="board-toggle" type="button" class="board-toggle" aria-pressed="false">Pausar letrero</button>
-      </div>
-    </section>
+    <header class="masthead">
+      <h1>
+        <span class="sr-only">CampusTech: talleres y mentorías técnicas del campus</span>
+        <span class="masthead-what" aria-hidden="true">Talleres y mentorías técnicas del campus.</span>
+        <span class="masthead-name" aria-hidden="true">
+          <span class="line"><span>Campus</span></span>
+          <span class="line"><span>Tech</span></span>
+        </span>
+      </h1>
+    </header>
 
     <form id="login-form" class="login-form">
       <h2>Entra a tu cuenta</h2>
@@ -38,7 +35,7 @@
         <input id="password" name="password" type="password" autocomplete="current-password" required>
       </div>
       <button type="submit" class="btn btn-primary btn-block"><span>Entrar</span><span class="btn-arrow" aria-hidden="true">→</span></button>
-      <p class="form-note">¿Aún sin cuenta? Las crea un administrador del campus.</p>
+      <p class="form-note">No hay registro público: las cuentas las crea un administrador del campus.</p>
     </form>
   </main>
 </body>

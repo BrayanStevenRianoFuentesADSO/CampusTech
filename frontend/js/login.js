@@ -1,23 +1,7 @@
 import { request } from './api.js';
 import { saveSession, getSession } from './session.js';
-import { startBoard } from './login-board.js';
 
 if (getSession()?.token) location.replace('app.html');
-
-// Categorías de ejemplo del documento de requisitos; no son talleres reales.
-startBoard(document.getElementById('board'), [
-  { texts: ['CAMPUSTECH'] },
-  { texts: ['SPRING BOOT', 'BASES DE DATOS', 'FRONTEND', 'MENTORÍAS'], accent: true },
-], { toggle: document.getElementById('board-toggle') });
-
-const clock = document.getElementById('clock');
-const tickClock = () => {
-  const now = new Date();
-  clock.dateTime = now.toISOString();
-  clock.textContent = new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit' }).format(now);
-};
-tickClock();
-setInterval(tickClock, 15000);
 
 const form = document.getElementById('login-form');
 const error = document.getElementById('login-error');

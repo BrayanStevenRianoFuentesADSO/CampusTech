@@ -1,93 +1,62 @@
-/* Login: letrero de paletas sobre tinta y formulario sobre papel. */
+/* Login editorial: papel, el nombre enorme cortado por el borde izquierdo y el formulario al lado. */
 .sr-only {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap;
 }
 
 .login {
+  --gutter: 1rem;
   min-height: 100vh;
   min-height: 100dvh;
-  display: grid;
+  padding: 1.25rem var(--gutter) 2.5rem;
+  overflow: hidden; /* el corte del nombre ocurre aquí, no en la página */
   transition: opacity 240ms var(--ease-in);
 }
 body.is-leaving .login { opacity: 0; }
 
-/* Escenario de tinta */
-.login-stage {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 2rem;
-  padding: 1.25rem 1rem 1.5rem;
-  background: var(--ink);
-  color: var(--white);
+/* Cabecera: una línea en serif arriba, el nombre abajo */
+.masthead { container-type: inline-size; }
+.masthead h1 { font: inherit; overflow-wrap: normal; }
+.masthead-what {
+  display: block;
+  max-width: 17ch;
+  font-family: "Sitka Text", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  font-size: clamp(1.05rem, .9rem + .6vw, 1.35rem);
+  line-height: 1.3;
 }
-.stage-top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-.stage-clock {
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: .9rem; color: var(--soft); letter-spacing: .08em;
-}
-
-.board {
-  align-self: center;
-  display: grid;
-  gap: .35rem;
-  container-type: inline-size;
-}
-.board-row { display: grid; grid-template-columns: repeat(14, 1fr); gap: .25rem; }
-.flap {
-  position: relative;
-  aspect-ratio: 5 / 7;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 3px;
-  background: linear-gradient(var(--ink-2) 50%, #161a20 50%);
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: 4.6cqi;
+.masthead-name {
+  display: block;
+  /* sale del margen: el borde de la página corta la C y la T */
+  margin: 2.5rem 0 -.08em calc(-1 * var(--gutter) - .12em);
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 27cqi; /* "Campus" ocupa ~90 % de la columna */
   font-weight: 700;
+  letter-spacing: -.045em;
   line-height: 1;
-  color: var(--white);
+  white-space: nowrap;
 }
-.flap::after { /* bisagra de la paleta */
-  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--ink);
-}
-.flap > span { display: block; transform-origin: 50% 50%; }
-.board-row--accent .flap { color: var(--lime); }
+/* Cada línea es una máscara; el relleno inferior deja sitio a la "p" */
+.masthead-name .line { display: block; overflow: hidden; padding-bottom: .16em; margin-bottom: -.16em; }
+.masthead-name .line > span { display: block; animation: name-rise 380ms var(--ease-out) both; }
+.masthead-name .line + .line > span { animation-delay: 70ms; }
+@keyframes name-rise { from { transform: translateY(116%); } }
 
-.stage-copy { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; }
-.stage-copy h1 {
-  max-width: 22ch;
-  font-size: clamp(1.35rem, 3.2vw, 2.1rem);
-  font-weight: 650;
-  letter-spacing: -.02em;
-  line-height: 1.15;
-}
-.board-toggle {
-  min-height: 44px; padding: 0 .9rem;
-  font: inherit; font-size: .85rem; color: var(--soft);
-  background: none; border: 1px solid var(--ink-line); border-radius: var(--radius); cursor: pointer;
-  transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out);
-}
-.board-toggle:hover { color: var(--white); border-color: var(--soft); }
-.board-toggle[hidden] { display: none; }
-.login-stage :focus-visible { outline-color: var(--lime); }
-
-/* Formulario sobre papel */
+/* Formulario */
 .login-form {
   display: grid;
   gap: 1.25rem;
-  align-content: center;
-  width: 100%;
-  max-width: 25rem;
-  margin: 0 auto;
-  padding: 2.5rem 1rem 3rem;
-  animation: fade-up 320ms var(--ease-out) 280ms both;
+  max-width: 22rem;
+  margin-top: 3rem;
+  padding-top: 1.1rem;
+  border-top: 2px solid var(--ink);
 }
-.login-form h2 { font-size: clamp(2rem, 6vw, 2.75rem); letter-spacing: -.04em; margin-bottom: .25rem; }
+.login-form h2 { font-size: 1.5rem; letter-spacing: -.025em; }
+/* vacío no ocupa sitio (ni su hueco de grid), pero sigue en el árbol para role="alert" */
+.login-form .alert:empty { padding: 0; border: 0; margin-bottom: -1.25rem; }
 .login-form input {
   width: 100%;
-  min-height: 52px;
-  padding: .7rem 0;
+  min-height: 48px;
+  padding: .6rem 0;
   font: inherit;
   font-size: 1.05rem;
   color: var(--ink);
@@ -105,15 +74,22 @@ body.is-leaving .login { opacity: 0; }
 .btn-block:hover:not(:disabled) .btn-arrow { transform: translateX(4px); }
 .form-note { font-size: .9rem; color: var(--muted); }
 
-@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } }
+@media (min-width: 600px) {
+  .login { --gutter: clamp(1.5rem, 4vw, 3.5rem); padding-top: 2rem; padding-bottom: 3rem; }
+}
 
 @media (min-width: 900px) {
-  .login { grid-template-columns: 1.4fr 1fr; }
-  .login-stage { padding: 2rem 3rem 2.5rem; }
-  .login-form { padding: 3rem; }
+  .login {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+  .masthead h1 { height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+  /* el pie del formulario cae sobre la línea base de "Tech" */
+  .login-form { align-self: end; margin-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .login-form { animation: none; }
+  .masthead-name .line > span { animation: none; }
   .login { transition: none; }
 }
