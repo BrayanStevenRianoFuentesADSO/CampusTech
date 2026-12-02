@@ -1,10 +1,7 @@
 import { request } from './api.js';
 import { saveSession, getSession } from './session.js';
-import { startAgenda } from './login-agenda.js';
 
 if (getSession()?.token) location.replace('app.html');
-
-startAgenda(document.getElementById('agenda'), document.getElementById('agenda-week'));
 
 const form = document.getElementById('login-form');
 const error = document.getElementById('login-error');
