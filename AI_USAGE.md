@@ -132,3 +132,11 @@ Este archivo registra las asistencias de IA que intervienen en el proyecto, incl
 - Prompt utilizado: «quita el borde negro de los cuadros para ingresar credenciales».
 - Cambio: el borde de los campos en reposo pasa a la línea clara del papel (#D9D4C7) y al pasar el cursor a gris claro; el foco ya no usa tinta, sino un borde gris (#59616B) de 2 px, para que siga viéndose qué campo está activo. El estado de error mantiene el rojo. Archivo: frontend/css/login.css. Se actualizó también la copia en GitHub Pages.
 - Validaciones aplicadas: revisión del CSS. No se vio renderizado; se abrió en Brave para revisión del usuario.
+
+## 2026-12-03 — Rediseño del login en Figma y paso a código
+
+- Agente/modelo: Claude Code (Claude Opus 5.5) con el conector de Figma (MCP).
+- Prompts utilizados: «Conéctate a Figma y mejora el diseño del login»; después, prototipo interactivo con animaciones («Añade las animaciones del 1 al 4 y también las últimas que dijiste que no recomiendas, pero siempre y cuando no te salgas del marco»); por último, «pásalo al código del login y súbelo a mi rama para que mi compañero pueda trabajar y hacer la de él a partir de la mía».
+- Cambio en Figma: archivo «CampusTech · Login» en la cuenta del usuario, con variables de color del proyecto, componentes (campo, botón, bloque de agenda, marca de la hora) y prototipo de escritorio y móvil.
+- Cambio en código: titular en dos líneas; agenda con columna de hoy teñida, bloques con horario, mentorías con nombre y borde discontinuo, horas cada dos y tipografía del sistema en lugar de monoespaciada; formulario sin el rótulo «Acceso», con subtítulo, ejemplo de correo, campos blancos de radio 8 px y botón carbón con texto lima; en móvil, panel «Esta semana» con horas bajo las filas. Animaciones: entrada del titular y del formulario, temblor único de 4 px al fallar, marca de la hora que late despacio, hover sutil en los bloques; todo se desactiva con movimiento reducido. Archivos: frontend/css/login.css, frontend/index.html, frontend/js/login.js, frontend/js/login-agenda.js, frontend/prototipo-login.html.
+- Validaciones aplicadas: node --check de ambos módulos, script de comprobación de weekState y de los estados de login.js, y capturas con Edge sin interfaz a 1440×900 y a 390 px (vía la página de prototipo) comparadas con el diseño de Figma.
