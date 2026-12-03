@@ -40,8 +40,10 @@ form.addEventListener('submit', async (event) => {
 
   try {
     const data = await request('POST', '/api/auth/login', { email: email.trim(), password }, { auth: false });
-    if (!data?.token) throw new Error('El servidor respondió sin token. Revisa el endpoint de inicio de sesión.');
-    saveSession({ token: data.token, type: data.type ?? 'Bearer', email: data.email, name: data.name, role: data.role });
+    // TokenResponse del backend (feat/juandavid-auth): { accessToken, tokenType, expiresIn, email, name, role }.
+    const token = data?.accessToken ?? data?.token;
+    if (!token) throw new Error('El servidor respondió sin token. Revisa el endpoint de inicio de sesión.');
+    saveSession({ token, type: data.tokenType ?? data.type ?? 'Bearer', email: data.email, name: data.name, role: data.role });
     if (!reducedMotion()) {
       document.body.classList.add('is-leaving');
       await new Promise((resolve) => setTimeout(resolve, 240));
