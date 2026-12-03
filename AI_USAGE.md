@@ -140,3 +140,10 @@ Este archivo registra las asistencias de IA que intervienen en el proyecto, incl
 - Cambio en Figma: archivo «CampusTech · Login» en la cuenta del usuario, con variables de color del proyecto, componentes (campo, botón, bloque de agenda, marca de la hora) y prototipo de escritorio y móvil.
 - Cambio en código: titular en dos líneas; agenda con columna de hoy teñida, bloques con horario, mentorías con nombre y borde discontinuo, horas cada dos y tipografía del sistema en lugar de monoespaciada; formulario sin el rótulo «Acceso», con subtítulo, ejemplo de correo, campos blancos de radio 8 px y botón carbón con texto lima; en móvil, panel «Esta semana» con horas bajo las filas. Animaciones: entrada del titular y del formulario, temblor único de 4 px al fallar, marca de la hora que late despacio, hover sutil en los bloques; todo se desactiva con movimiento reducido. Archivos: frontend/css/login.css, frontend/index.html, frontend/js/login.js, frontend/js/login-agenda.js, frontend/prototipo-login.html.
 - Validaciones aplicadas: node --check de ambos módulos, script de comprobación de weekState y de los estados de login.js, y capturas con Edge sin interfaz a 1440×900 y a 390 px (vía la página de prototipo) comparadas con el diseño de Figma.
+
+## 2026-12-03 — Bloques de hoy translúcidos para que se vea la línea de la hora
+
+- Agente/modelo: Claude Code (Claude Opus 5.5).
+- Prompt utilizado: «puedes cambiar un poco el color de las tareas para hoy, se vuelve invisible la línea de la hora».
+- Cambio: los bloques del día actual pasan de relleno lima sólido a lima translúcido (16 %) con borde y nombre en lima, y horario en gris claro; así la línea lima de «ahora» se distingue al cruzarlos. Archivo: frontend/css/login.css. También se actualizó la copia en GitHub Pages.
+- Validaciones aplicadas: captura con Edge sin interfaz a 1440×900. Se abrió en Brave para revisión del usuario.
