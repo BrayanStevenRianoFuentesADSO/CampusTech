@@ -54,5 +54,5 @@ export async function enrollmentsView(ctx) {
         el('p', {}, 'Aún no te has inscrito en ningún taller.'),
         el('a', { href: '#/catalogo' }, 'Explorar el catálogo'));
 
-  return el('section', { class: 'view' }, pageHead('Tu agenda', 'Mis inscripciones'), list);
+  return el('section', { class: 'view' }, pageHead('Mis inscripciones', 'Los talleres en los que tienes cupo, ordenados por fecha.'), list);
 }

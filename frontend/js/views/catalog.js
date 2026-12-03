@@ -44,7 +44,7 @@ export async function catalogView(ctx) {
   draw();
 
   return el('section', { class: 'view' },
-    pageHead('Catálogo', 'Talleres',
+    pageHead('Talleres', 'Talleres y mentorías del campus. Filtra por estado o categoría e inscríbete.',
       el('div', { class: 'filters' }, field('Estado', status), field('Categoría', category))),
     count,
     list);

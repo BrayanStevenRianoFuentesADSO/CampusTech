@@ -147,3 +147,10 @@ Este archivo registra las asistencias de IA que intervienen en el proyecto, incl
 - Prompt utilizado: «puedes cambiar un poco el color de las tareas para hoy, se vuelve invisible la línea de la hora».
 - Cambio: los bloques del día actual pasan de relleno lima sólido a lima translúcido (16 %) con borde y nombre en lima, y horario en gris claro; así la línea lima de «ahora» se distingue al cruzarlos. Archivo: frontend/css/login.css. También se actualizó la copia en GitHub Pages.
 - Validaciones aplicadas: captura con Edge sin interfaz a 1440×900. Se abrió en Brave para revisión del usuario.
+
+## 2026-12-03 — Diseño del login aplicado al catálogo e inscripciones
+
+- Agente/modelo: Claude Code (Claude Opus 5.5).
+- Prompt utilizado: «termina mi trabajo siguiendo el diseño ya planteado, usando figma»; al agotarse el límite del plan gratuito de Figma, «sigue en código».
+- Cambio: catálogo, detalle del taller, mis inscripciones y tabla de inscritos (ADMIN) con el mismo sistema que el login: tipografía del sistema, tarjetas blancas de radio 8 px, fecha como en la agenda (día de la semana, número grande, mes y hora), estados en píldora con punto, selects blancos con flecha, pestañas con indicador lima y titulares grandes sin rótulo superior. Además, login.js acepta la respuesta real del backend (accessToken y tokenType). Archivos: frontend/css/styles.css, frontend/js/ui.js, frontend/js/login.js, frontend/js/views/catalog.js, enrollments.js y workshop.js.
+- Validaciones aplicadas: node --check de los módulos, script de comprobación del login y capturas con Edge sin interfaz contra una API simulada fuera del repositorio (catálogo en escritorio y 390 px, detalle como USER y como ADMIN, mis inscripciones). El backend aún no tiene endpoints de talleres ni de inscripciones.

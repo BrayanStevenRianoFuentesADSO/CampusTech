@@ -15,7 +15,7 @@ export async function workshopView(ctx, id) {
     el('a', { class: 'back', href: '#/catalogo' }, '← Volver al catálogo'),
     el('div', { class: 'detail' },
       el('div', { class: 'detail-body' },
-        el('p', { class: 'eyebrow' }, w.category || 'Sin categoría'),
+        el('p', { class: 'ws-cat' }, w.category || 'Sin categoría'),
         el('h1', {}, w.title),
         statusBadge(w.status),
         el('p', { class: 'description' }, w.description || 'Sin descripción.')),

@@ -57,22 +57,23 @@ export function workshopRow(workshop, ...extras) {
   const date = workshop.dateTime && new Date(workshop.dateTime);
   const valid = date && !Number.isNaN(date.getTime());
   return el('li', { class: 'ws-row' },
+    // Fecha como en la agenda del login: día de la semana, número grande, mes y hora.
     valid
       ? el('time', { class: 'ws-date', datetime: workshop.dateTime },
+          el('span', { class: 'weekday' }, format(date, { weekday: 'short' }).replace('.', '')),
           el('span', { class: 'day' }, format(date, { day: 'numeric' })),
-          el('span', { class: 'month' }, format(date, { month: 'short' }).replace('.', '')),
-          el('span', { class: 'time' }, format(date, { hour: '2-digit', minute: '2-digit' })))
-      : el('span', { class: 'ws-date' }, el('span', { class: 'time' }, 'Fecha por confirmar')),
+          el('span', { class: 'when' }, `${format(date, { month: 'short' }).replace('.', '')} · ${format(date, { hour: '2-digit', minute: '2-digit' })}`))
+      : el('span', { class: 'ws-date' }, el('span', { class: 'when' }, 'Fecha por confirmar')),
     el('div', { class: 'ws-main' },
-      el('p', { class: 'eyebrow' }, workshop.category || 'Sin categoría'),
+      el('p', { class: 'ws-cat' }, workshop.category || 'Sin categoría'),
       el('h2', {}, el('a', { href: `#/talleres/${workshop.id}` }, workshop.title)),
       el('p', { class: 'ws-mentor' }, `Mentor: ${workshop.mentor || '—'}`)),
     el('div', { class: 'ws-meta' }, statusBadge(workshop.status), seatsMeter(workshop), ...extras));
 }
 
-export const pageHead = (eyebrow, title, ...rest) =>
+export const pageHead = (title, lead, ...rest) =>
   el('header', { class: 'page-head' },
-    el('div', {}, el('p', { class: 'eyebrow' }, eyebrow), el('h1', {}, title)),
+    el('div', {}, el('h1', {}, title), el('p', { class: 'lead' }, lead)),
     ...rest);
 
 export const field = (label, control) =>
