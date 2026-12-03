@@ -1,5 +1,5 @@
 // Sesión en localStorage, como exige el documento de requisitos: { token, type, email, name, role }.
-// Contrato con la pantalla de login (otra rama): guardar con saveSession() y redirigir a app.html.
+// Contrato con la pantalla de login (index.html): guardar con saveSession() y redirigir a app.html.
 const KEY = 'campustech.session';
 
 export function saveSession(session) {
