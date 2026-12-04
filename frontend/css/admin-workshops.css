@@ -328,3 +328,84 @@
     cursor: wait;
     opacity: .65;
 }
+
+.workshop-status-actions {
+    display: flex;
+    flex-direction: column;
+    gap: .875rem;
+    width: 100%;
+    margin-top: .5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ink-line);
+}
+
+.workshop-status-actions[hidden] {
+    display: none;
+}
+
+.workshop-status-actions .field {
+    width: 100%;
+    min-width: 0;
+}
+
+.workshop-status-actions label {
+    margin-bottom: .5rem;
+    color: var(--paper);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.workshop-status-actions select {
+    width: 100%;
+    min-height: 3rem;
+    padding: .75rem .875rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: 1px solid var(--ink-line);
+    border-radius: var(--radius);
+    font: inherit;
+    font-size: .9375rem;
+    cursor: pointer;
+}
+
+.workshop-status-actions select:hover:not(:disabled) {
+    border-color: var(--soft);
+}
+
+.workshop-status-actions select:focus-visible {
+    border-color: var(--lime);
+    outline: 1px solid var(--lime);
+    outline-offset: -2px;
+}
+
+.workshop-status-actions select:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.workshop-status-submit {
+    width: 100%;
+    min-height: 3rem;
+    justify-content: center;
+}
+
+.workshop-status-submit:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.workshop-info-card .workshop-status-error {
+    color: #fca5a5;
+    font-size: .875rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.workshop-status-error:empty {
+    display: none;
+}
+
+.workshop-status-error:not(:empty) {
+    padding-left: .75rem;
+    border-left: 2px solid #fca5a5;
+}

@@ -1,10 +1,20 @@
 import { request } from '../api.js';
-import { el, field, pageHead, statusBadge } from '../ui.js';
+import {
+    el,
+    field,
+    pageHead,
+    statusBadge,
+    STATUS_LABELS,
+    options,
+    confirmDialog
+} from '../ui.js';
 
 export function adminWorkshopsView(ctx) {
     let editingId = null;
     let currentWorkshop = null;
     let loadingWorkshop = false;
+    let loadingList = false;
+    let changingStatus = false;
 
     const workshopSelect = el('select', {
         id: 'workshop-select',
@@ -86,6 +96,36 @@ export function adminWorkshopsView(ctx) {
         'El taller se publicará como programado y podrá recibir inscripciones según los cupos disponibles.'
     );
 
+    const statusSelect = el('select', {
+        id: 'workshop-status',
+        name: 'status'
+    },
+        options(
+            Object.entries(STATUS_LABELS),
+            'PROGRAMADO'
+        )
+    );
+
+    const statusError = el('p', {
+        class: 'workshop-status-error',
+        role: 'alert'
+    });
+
+    const statusSubmit = el('button', {
+        type: 'button',
+        class: 'btn btn-primary workshop-status-submit',
+        disabled: true
+    }, 'Actualizar estado');
+
+    const statusActions = el('div', {
+        class: 'workshop-status-actions',
+        hidden: true
+    },
+        field('Nuevo estado', statusSelect),
+        statusError,
+        statusSubmit
+    );
+
     const error = el('p', {
         class: 'workshop-form-error',
         role: 'alert'
@@ -133,15 +173,39 @@ export function adminWorkshopsView(ctx) {
         maxCapacity
     ];
 
+    function syncStatusControls() {
+        const busy =
+            loadingWorkshop ||
+            changingStatus ||
+            form.dataset.state === 'loading';
+
+        statusSelect.disabled =
+            busy || editingId === null;
+
+        statusSubmit.disabled =
+            busy ||
+            editingId === null ||
+            !statusSelect.value ||
+            statusSelect.value === currentWorkshop?.status;
+
+        statusSubmit.textContent =
+            changingStatus
+                ? 'Actualizando…'
+                : 'Actualizar estado';
+    }
+
     function setState(state, message = '') {
         form.dataset.state = state;
         error.textContent = message;
 
-        const busy = state === 'loading' || loadingWorkshop;
+        const busy =
+            state === 'loading' ||
+            loadingWorkshop ||
+            changingStatus;
 
         submit.disabled = busy;
         cancelEdit.disabled = busy;
-        workshopSelect.disabled = busy;
+        workshopSelect.disabled = busy || loadingList;
 
         controls.forEach(control => {
             control.disabled = busy;
@@ -155,9 +219,12 @@ export function adminWorkshopsView(ctx) {
                 : editingId !== null
                     ? 'Guardar cambios'
                     : 'Publicar taller';
+
+        syncStatusControls();
     }
 
     async function loadWorkshops() {
+        loadingList = true;
         workshopSelect.disabled = true;
         selectionError.textContent = '';
 
@@ -182,8 +249,12 @@ export function adminWorkshopsView(ctx) {
 
             selectionError.textContent = err.message;
         } finally {
+            loadingList = false;
+
             workshopSelect.disabled =
-                loadingWorkshop || form.dataset.state === 'loading';
+                loadingWorkshop ||
+                changingStatus ||
+                form.dataset.state === 'loading';
         }
     }
 
@@ -209,6 +280,10 @@ export function adminWorkshopsView(ctx) {
         statusDescription.textContent =
             'El taller se publicará como programado y podrá recibir inscripciones según los cupos disponibles.';
 
+        statusSelect.value = 'PROGRAMADO';
+        statusActions.hidden = true;
+        statusError.textContent = '';
+
         cancelEdit.hidden = true;
 
         setState('idle');
@@ -217,6 +292,7 @@ export function adminWorkshopsView(ctx) {
     async function loadWorkshop(id) {
         loadingWorkshop = true;
         selectionError.textContent = '';
+        statusError.textContent = '';
 
         setState('idle');
 
@@ -252,7 +328,10 @@ export function adminWorkshopsView(ctx) {
             );
 
             statusDescription.textContent =
-                'La edición de la información no modifica el estado del taller.';
+                'Puedes actualizar el estado del taller independientemente de su información.';
+
+            statusSelect.value = workshop.status;
+            statusActions.hidden = false;
 
             cancelEdit.hidden = false;
         } catch (err) {
@@ -265,6 +344,71 @@ export function adminWorkshopsView(ctx) {
         }
     }
 
+    async function updateStatus() {
+        if (
+            editingId === null ||
+            loadingWorkshop ||
+            changingStatus ||
+            form.dataset.state === 'loading'
+        ) return;
+
+        const newStatus = statusSelect.value;
+
+        if (
+            !Object.hasOwn(STATUS_LABELS, newStatus) ||
+            newStatus === currentWorkshop?.status
+        ) return;
+
+        const id = editingId;
+        const previousState = form.dataset.state;
+        const previousError = error.textContent;
+
+        changingStatus = true;
+        statusError.textContent = '';
+
+        setState(previousState, previousError);
+
+        try {
+            if (
+                newStatus === 'FINALIZADO' ||
+                newStatus === 'CANCELADO'
+            ) {
+                const confirmed = await confirmDialog(
+                    `¿Deseas cambiar el estado del taller a ${STATUS_LABELS[newStatus]}? Las inscripciones quedarán cerradas.`,
+                    'Cambiar estado'
+                );
+
+                if (!confirmed) return;
+            }
+
+            await request(
+                'PATCH',
+                `/api/workshops/${encodeURIComponent(id)}/status`,
+                {
+                    status: newStatus
+                }
+            );
+
+            currentWorkshop = {
+                ...currentWorkshop,
+                status: newStatus
+            };
+
+            statusContainer.replaceChildren(
+                statusBadge(newStatus)
+            );
+
+            statusSelect.value = newStatus;
+
+            ctx.notify('Estado actualizado correctamente.');
+        } catch (err) {
+            statusError.textContent = err.message;
+        } finally {
+            changingStatus = false;
+            setState(previousState, previousError);
+        }
+    }
+
     workshopSelect.addEventListener('change', async () => {
         if (!workshopSelect.value) {
             resetForm();
@@ -273,6 +417,13 @@ export function adminWorkshopsView(ctx) {
 
         await loadWorkshop(workshopSelect.value);
     });
+
+    statusSelect.addEventListener('change', () => {
+        statusError.textContent = '';
+        syncStatusControls();
+    });
+
+    statusSubmit.addEventListener('click', updateStatus);
 
     cancelEdit.addEventListener('click', () => {
         resetForm();
@@ -290,7 +441,8 @@ export function adminWorkshopsView(ctx) {
 
         if (
             form.dataset.state === 'loading' ||
-            loadingWorkshop
+            loadingWorkshop ||
+            changingStatus
         ) return;
 
         const isEditing = editingId !== null;
@@ -397,7 +549,7 @@ export function adminWorkshopsView(ctx) {
             ),
 
             el('p', { class: 'workshop-selector-description' },
-                'Selecciona un taller existente para editarlo o crea uno nuevo.'
+                'Selecciona un taller existente para administrarlo o crea uno nuevo.'
             ),
 
             selectionError
@@ -442,7 +594,9 @@ export function adminWorkshopsView(ctx) {
 
                     statusContainer,
 
-                    statusDescription
+                    statusDescription,
+
+                    statusActions
                 ),
 
                 el('div', { class: 'workshop-info-card' },
