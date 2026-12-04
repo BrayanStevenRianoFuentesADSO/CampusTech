@@ -1,5 +1,7 @@
 package com.Campusland.campusTech_hub.entity;
 
+import com.Campusland.campusTech_hub.exception.BusinessRuleException;
+
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -66,5 +68,53 @@ public class Workshop {
     @Transient
     public Integer getAvailableSlots() {
         return maxCapacity - occupiedSlots;
+    }
+
+    public void updateInformation(
+            String title,
+            String description,
+            String mentorName,
+            String category,
+            LocalDateTime scheduledAt,
+            Integer maxCapacity) {
+
+        if (maxCapacity == null || maxCapacity <= 0) {
+            throw new BusinessRuleException(
+                    "La capacidad máxima debe ser mayor que cero"
+            );
+        }
+
+        if (maxCapacity < this.occupiedSlots) {
+            throw new BusinessRuleException(
+                    "La capacidad máxima no puede ser inferior "
+                    + "a los cupos ocupados"
+            );
+        }
+
+        this.title = title;
+        this.description = description;
+        this.mentorName = mentorName;
+        this.category = category;
+        this.scheduledAt = scheduledAt;
+        this.maxCapacity = maxCapacity;
+    }
+
+    public void changeStatus(WorkshopStatus newStatus) {
+
+        if (newStatus == null) {
+            throw new BusinessRuleException(
+                    "El estado del taller es obligatorio"
+            );
+        }
+
+        this.status = newStatus;
+    }
+
+    @Transient
+    public boolean canAcceptEnrollments() {
+
+        return status != WorkshopStatus.CANCELADO
+                && status != WorkshopStatus.FINALIZADO
+                && getAvailableSlots() > 0;
     }
 }
