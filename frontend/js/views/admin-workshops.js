@@ -32,6 +32,7 @@ export function adminWorkshopsView(ctx) {
         id: 'workshop-title',
         name: 'title',
         type: 'text',
+        maxlength: 150,
         placeholder: 'Ej. Introducción a Spring Boot',
         required: true
     });
@@ -46,8 +47,9 @@ export function adminWorkshopsView(ctx) {
 
     const mentor = el('input', {
         id: 'workshop-mentor',
-        name: 'mentor',
+        name: 'mentorName',
         type: 'text',
+        maxlength: 150,
         placeholder: 'Nombre del mentor',
         required: true
     });
@@ -56,13 +58,14 @@ export function adminWorkshopsView(ctx) {
         id: 'workshop-category',
         name: 'category',
         type: 'text',
+        maxlength: 100,
         placeholder: 'Ej. Backend',
         required: true
     });
 
     const dateTime = el('input', {
         id: 'workshop-date',
-        name: 'dateTime',
+        name: 'scheduledAt',
         type: 'datetime-local',
         required: true
     });
@@ -229,7 +232,10 @@ export function adminWorkshopsView(ctx) {
         selectionError.textContent = '';
 
         try {
-            const workshops = await request('GET', '/api/workshops');
+            const workshops = await request(
+                'GET',
+                '/api/workshops'
+            );
 
             workshopSelect.replaceChildren(
                 el('option', { value: '' }, 'Crear nuevo taller'),
@@ -307,11 +313,11 @@ export function adminWorkshopsView(ctx) {
 
             title.value = workshop.title ?? '';
             description.value = workshop.description ?? '';
-            mentor.value = workshop.mentor ?? '';
+            mentor.value = workshop.mentorName ?? '';
             category.value = workshop.category ?? '';
 
             dateTime.value = String(
-                workshop.dateTime ?? ''
+                workshop.scheduledAt ?? ''
             ).slice(0, 16);
 
             maxCapacity.value = workshop.maxCapacity ?? '';
@@ -450,38 +456,27 @@ export function adminWorkshopsView(ctx) {
         const data = {
             title: title.value.trim(),
             description: description.value.trim(),
-            mentor: mentor.value.trim(),
+            mentorName: mentor.value.trim(),
             category: category.value.trim(),
-            dateTime: dateTime.value,
+            scheduledAt: dateTime.value,
             maxCapacity: Number(maxCapacity.value)
         };
-
-        if (!isEditing) {
-            data.status = 'PROGRAMADO';
-        }
 
         if (
             !data.title ||
             !data.description ||
-            !data.mentor ||
+            !data.mentorName ||
             !data.category
         ) {
             setState('error', 'Completa todos los campos.');
             return;
         }
 
-        const selectedDate = new Date(data.dateTime);
-
-        const originalDate = String(
-            currentWorkshop?.dateTime ?? ''
-        ).slice(0, 16);
-
-        const dateChanged = data.dateTime !== originalDate;
+        const selectedDate = new Date(data.scheduledAt);
 
         if (
             Number.isNaN(selectedDate.getTime()) ||
-            ((!isEditing || dateChanged) &&
-                selectedDate.getTime() <= Date.now())
+            selectedDate.getTime() <= Date.now()
         ) {
             setState('error', 'Selecciona una fecha y hora futura.');
             dateTime.focus();
