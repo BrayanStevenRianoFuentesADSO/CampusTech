@@ -3,6 +3,8 @@ package com.Campusland.campusTech_hub.controller;
 
 import com.Campusland.campusTech_hub.dto.WorkshopRequest;
 import com.Campusland.campusTech_hub.dto.WorkshopResponse;
+import com.Campusland.campusTech_hub.dto.WorkshopUpdateRequest;
+import com.Campusland.campusTech_hub.dto.WorkshopStatusRequest;
 import com.Campusland.campusTech_hub.entity.WorkshopStatus;
 import com.Campusland.campusTech_hub.service.WorkshopService;
 
@@ -21,7 +23,6 @@ import java.util.List;
 public class WorkshopController {
 
     private final WorkshopService workshopService;
-
     @PostMapping
     public ResponseEntity<WorkshopResponse> createWorkshop(
             @Valid @RequestBody WorkshopRequest request) {
@@ -54,6 +55,28 @@ public class WorkshopController {
 
         WorkshopResponse response =
                 workshopService.getWorkshopById(id);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<WorkshopResponse> updateWorkshop(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody WorkshopUpdateRequest request) {
+
+        WorkshopResponse response =
+                workshopService.updateWorkshop(id, request);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<WorkshopResponse> updateWorkshopStatus(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody WorkshopStatusRequest request) {
+
+        WorkshopResponse response =
+                workshopService.updateWorkshopStatus(id, request);
 
         return ResponseEntity.ok(response);
     }
