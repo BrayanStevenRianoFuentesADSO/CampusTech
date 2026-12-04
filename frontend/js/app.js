@@ -4,12 +4,14 @@ import { catalogView } from './views/catalog.js';
 import { workshopView } from './views/workshop.js';
 import { enrollmentsView } from './views/enrollments.js';
 import { adminUsersView } from './views/admin-users.js';
+import { adminWorkshopsView } from './views/admin-workshops.js';
 
 const routes = [
   { path: /^#\/catalogo$/, view: catalogView },
   { path: /^#\/talleres\/([^/]+)$/, view: workshopView },
   { path: /^#\/mis-inscripciones$/, view: enrollmentsView, role: 'USER' },
   { path: /^#\/admin\/usuarios$/, view: adminUsersView, role: 'ADMIN' },
+  { path: /^#\/admin\/talleres$/, view: adminWorkshopsView, role: 'ADMIN' },
 ];
 
 const main = document.getElementById('main');
@@ -23,7 +25,7 @@ else start();
 
 function start() {
   const tabs = admin
-    ? [['#/catalogo', 'Catálogo'], ['#/admin/usuarios', 'Usuarios']]
+    ? [['#/catalogo', 'Catálogo'], ['#/admin/usuarios', 'Usuarios'], ['#/admin/talleres', 'Administrar talleres']]
     : [['#/catalogo', 'Catálogo'], ['#/mis-inscripciones', 'Mis inscripciones']];
   document.getElementById('tabs').replaceChildren(...tabs.map(([href, label]) => el('a', { href }, label)));
   document.getElementById('user-name').textContent = session.name || session.email || '';
