@@ -196,3 +196,145 @@ por el desarrollador.
 
 Las credenciales privadas se excluyen de esta documentación
 por motivos de seguridad.
+
+## 4 de diciembre de 2026 — Gestión de talleres (Requerimiento 2.2)
+
+### Asistencia solicitada
+
+- Diseño de la entidad Workshop y el enum WorkshopStatus.
+- Implementación de restricciones y reglas de negocio relacionadas con la capacidad de los talleres.
+- Comprensión de las anotaciones de JPA, Hibernate y Lombok.
+- Implementación de consultas derivadas mediante Spring Data JPA.
+- Implementación de validaciones mediante Jakarta Validation.
+- Desarrollo guiado de WorkshopService y WorkshopController.
+- Implementación de filtros por estado y categoría.
+- Comprensión del cálculo dinámico de los cupos disponibles mediante @Transient.
+- Comprensión de @Transactional y del mecanismo Dirty Checking de Hibernate.
+- Implementación de excepciones personalizadas y manejo global de errores.
+- Configuración de permisos de acceso mediante Spring Security y JWT.
+- Ejecución guiada de pruebas funcionales y de seguridad mediante Postman.
+- Preparación de las reglas de negocio necesarias para el futuro módulo de inscripciones.
+
+### Archivos intervenidos
+
+- Workshop.java
+- WorkshopStatus.java
+- WorkshopRepository.java
+- WorkshopRequest.java
+- WorkshopResponse.java
+- WorkshopUpdateRequest.java
+- WorkshopStatusRequest.java
+- WorkshopService.java
+- WorkshopController.java
+- GlobalExceptionHandler.java
+- SecurityConfig.java
+
+### Archivos revisados y reutilizados
+
+- BusinessRuleException.java
+- AuthService.java
+- DataInitializer.java
+- JwtAuthenticationFilter.java
+- application.properties
+- .env (archivo privado, excluido del repositorio).
+
+### Reglas de negocio implementadas
+
+- La capacidad máxima de un taller debe ser mayor que cero.
+- Los talleres se crean inicialmente con estado PROGRAMADO y cero cupos ocupados.
+- Los cupos disponibles se calculan dinámicamente mediante la diferencia entre la capacidad máxima y los cupos ocupados.
+- La capacidad máxima no puede reducirse por debajo del número de cupos ocupados.
+- La actualización de información conserva el identificador, el estado y los cupos ocupados del taller.
+- El cambio de estado operativo se realiza mediante un endpoint independiente.
+- Los estados permitidos son PROGRAMADO, EN_CURSO, FINALIZADO y CANCELADO.
+- Los talleres CANCELADOS, FINALIZADOS o sin cupos disponibles no deben admitir nuevas inscripciones.
+- Únicamente el ADMIN puede crear, actualizar y cambiar el estado de los talleres.
+- Los usuarios autenticados con roles ADMIN y USER pueden consultar y filtrar talleres.
+
+La validación que determina si un taller puede admitir inscripciones quedó preparada en la entidad Workshop mediante el método canAcceptEnrollments(). Su integración efectiva con el proceso de inscripción se realizará durante el desarrollo del requerimiento 2.3.
+
+### Errores identificados
+
+- Respuesta 401 Unauthorized al intentar iniciar sesión con la cuenta de administrador inicial.
+- Respuesta 400 Bad Request al intentar crear un taller sin configurar correctamente el cuerpo JSON de la petición en Postman.
+
+### Soluciones aplicadas
+
+Para el problema de autenticación, se revisó el funcionamiento de DataInitializer, AuthService y la configuración de las credenciales del administrador.
+
+Se identificó que la modificación de las variables de entorno no actualiza automáticamente las credenciales de un administrador que ya existe en la base de datos. Sin embargo, no se confirmó que esta fuera la causa exacta del error de autenticación.
+
+Como alternativa para continuar con las pruebas, se crearon cuentas de prueba con roles ADMIN y USER directamente en MySQL, utilizando contraseñas cifradas mediante BCrypt.
+
+Posteriormente, se comprobó el inicio de sesión y la generación correcta de tokens JWT.
+
+Para solucionar el error 400 Bad Request durante la creación de talleres, se configuró correctamente el cuerpo de la petición mediante la opción Body, raw y JSON de Postman, enviando los atributos requeridos por WorkshopRequest.
+
+### Validaciones técnicas realizadas
+
+- Arranque correcto de Spring Boot.
+- Inicio de sesión exitoso con los roles ADMIN y USER.
+- Generación y utilización de tokens JWT.
+- Creación de talleres mediante POST con respuesta 201 Created.
+- Consulta del listado completo de talleres mediante GET.
+- Consulta individual de talleres mediante su identificador.
+- Filtrado de talleres por estado y categoría.
+- Actualización de la información de un taller mediante PUT con respuesta 200 OK.
+- Cambio de estado operativo mediante PATCH.
+- Comprobación del cálculo dinámico de los cupos disponibles.
+- Rechazo de capacidades negativas mediante respuesta 400 Bad Request.
+- Rechazo de solicitudes con campos obligatorios faltantes.
+- Rechazo de estados inexistentes y valores nulos.
+- Comprobación de la respuesta 404 Not Found al consultar la actualización de un taller inexistente.
+- Simulación de cupos ocupados mediante consultas SQL en MySQL.
+- Comprobación de la regla de negocio que impide reducir la capacidad máxima por debajo de los cupos ocupados, obteniendo una respuesta 409 Conflict.
+- Verificación de los permisos de consulta para el rol USER.
+- Rechazo de operaciones POST, PUT y PATCH realizadas por el rol USER mediante respuestas 403 Forbidden.
+- Rechazo de consultas sin autenticación mediante respuesta 401 Unauthorized.
+
+### Prompts reconstruidos a partir de los temas trabajados
+
+- Explícame cómo calcular los cupos disponibles sin almacenar información redundante en la base de datos.
+
+- Implementar WorkshopRepository y las consultas necesarias para filtrar talleres por estado y categoría.
+
+- Explícame cómo construir los DTOs de solicitud y respuesta para el módulo de talleres.
+
+- Implementar la creación de talleres mediante WorkshopService y WorkshopController.
+
+- Continuemos analizando el requerimiento de consulta y filtrado de talleres mediante GET.
+
+- Implementar la actualización de talleres mediante PUT y el cambio de estado mediante PATCH, manteniendo la misma metodología de aprendizaje.
+
+- ¿Cómo podemos impedir que la capacidad máxima de un taller sea inferior a los cupos ocupados?
+
+- ¿Cómo podemos preparar la entidad Workshop para impedir inscripciones cuando el taller esté CANCELADO o FINALIZADO?
+
+- Explícame cómo manejar las excepciones de negocio y devolver los códigos HTTP correspondientes.
+
+- Configurar SecurityConfig para que únicamente el ADMIN pueda crear y modificar talleres.
+
+- Creamos una cuenta de prueba para probar los postman
+
+- Realizar pruebas negativas para comprobar las validaciones de los DTOs.
+
+- Comprobar la regla de negocio de capacidad simulando cupos ocupados directamente en MySQL.
+
+- Verifiquemos que el rol USER pueda consultar talleres, pero no crearlos, modificarlos ni cambiar su estado.
+
+
+### Resultados obtenidos
+
+Se completó la implementación de los endpoints correspondientes a la creación, consulta, filtrado, actualización y cambio de estado de los talleres.
+
+Las pruebas funcionales, las validaciones de datos, las reglas de negocio relacionadas con la capacidad y las restricciones de acceso mediante roles fueron ejecutadas localmente y confirmadas por el desarrollador.
+
+Queda pendiente confirmar la verificación final de persistencia después de reiniciar la aplicación y la publicación del commit correspondiente.
+
+### Evidencia de control de versiones
+
+Rama: feat/luisabreo-workshops.
+
+Commit: pendiente de registrar.
+
+Mensaje de commit propuesto: feat(workshops): implement workshop management, filtering and status updates.
