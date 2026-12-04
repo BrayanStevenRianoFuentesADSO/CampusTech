@@ -29,8 +29,7 @@ public class WorkshopService {
                 request.mentorName(),
                 request.category(),
                 request.scheduledAt(),
-                request.maxCapacity()
-        );
+                request.maxCapacity());
 
         Workshop savedWorkshop = workshopRepository.save(workshop);
 
@@ -50,8 +49,7 @@ public class WorkshopService {
 
             workshops = workshopRepository
                     .findByStatusAndCategoryIgnoreCase(
-                            status, category.trim()
-                    );
+                            status, category.trim());
 
         } else if (status != null) {
 
@@ -85,7 +83,7 @@ public class WorkshopService {
             Long id,
             WorkshopUpdateRequest request) {
 
-        Workshop workshop = findWorkshopOrThrow(id);
+        Workshop workshop = findWorkshopForUpdateOrThrow(id);
 
         workshop.updateInformation(
                 request.title(),
@@ -93,8 +91,7 @@ public class WorkshopService {
                 request.mentorName(),
                 request.category(),
                 request.scheduledAt(),
-                request.maxCapacity()
-        );
+                request.maxCapacity());
 
         return WorkshopResponse.fromEntity(workshop);
     }
@@ -104,7 +101,7 @@ public class WorkshopService {
             Long id,
             WorkshopStatusRequest request) {
 
-        Workshop workshop = findWorkshopOrThrow(id);
+        Workshop workshop = findWorkshopForUpdateOrThrow(id);
 
         workshop.changeStatus(request.status());
 
@@ -112,9 +109,14 @@ public class WorkshopService {
     }
 
     private Workshop findWorkshopOrThrow(Long id) {
-    return workshopRepository.findById(id)
-            .orElseThrow(() -> new ResourceNotFoundException(
-                    "No se encontró el taller con ID: " + id
-            ));
-}
+        return workshopRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No se encontró el taller con ID: " + id));
+    }
+    private Workshop findWorkshopForUpdateOrThrow(Long id) {
+
+        return workshopRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No se encontró el taller con ID: " + id));
+    }
 }
