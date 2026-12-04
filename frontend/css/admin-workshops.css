@@ -262,3 +262,69 @@
         transition: none;
     }
 }
+
+.workshop-selector {
+    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.workshop-selector .field {
+    max-width: 500px;
+}
+
+.workshop-selector label {
+    margin-bottom: .5rem;
+    color: var(--ink);
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.workshop-selector select {
+    width: 100%;
+    min-height: 3rem;
+    padding: .75rem .875rem;
+    color: var(--ink);
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font: inherit;
+    font-size: .9375rem;
+    cursor: pointer;
+}
+
+.workshop-selector select:focus-visible {
+    border-color: var(--muted);
+    outline: 1px solid var(--muted);
+    outline-offset: -2px;
+}
+
+.workshop-selector select:disabled {
+    cursor: wait;
+    opacity: .65;
+}
+
+.workshop-selector-description {
+    margin-top: .75rem;
+    color: var(--muted);
+    font-size: .875rem;
+}
+
+.workshop-cancel {
+    width: 100%;
+    min-height: 3rem;
+    margin-top: .75rem;
+    justify-content: center;
+}
+
+.workshop-cancel[hidden] {
+    display: none;
+}
+
+.workshop-form input:disabled,
+.workshop-form textarea:disabled {
+    cursor: wait;
+    opacity: .65;
+}

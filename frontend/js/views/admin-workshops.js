@@ -2,6 +2,22 @@ import { request } from '../api.js';
 import { el, field, pageHead, statusBadge } from '../ui.js';
 
 export function adminWorkshopsView(ctx) {
+    let editingId = null;
+    let currentWorkshop = null;
+    let loadingWorkshop = false;
+
+    const workshopSelect = el('select', {
+        id: 'workshop-select',
+        disabled: true
+    },
+        el('option', { value: '' }, 'Cargando talleres…')
+    );
+
+    const selectionError = el('p', {
+        class: 'workshop-form-error',
+        role: 'alert'
+    });
+
     const title = el('input', {
         id: 'workshop-title',
         name: 'title',
@@ -52,6 +68,24 @@ export function adminWorkshopsView(ctx) {
         required: true
     });
 
+    const formTitle = el('h2', {
+        class: 'workshop-form-title'
+    }, 'Crear taller');
+
+    const formDescription = el('p', {
+        class: 'workshop-form-description'
+    }, 'Completa la información para publicar un nuevo taller.');
+
+    const statusTitle = el('h3', {}, 'Estado inicial');
+
+    const statusContainer = el('div', {},
+        statusBadge('PROGRAMADO')
+    );
+
+    const statusDescription = el('p', {},
+        'El taller se publicará como programado y podrá recibir inscripciones según los cupos disponibles.'
+    );
+
     const error = el('p', {
         class: 'workshop-form-error',
         role: 'alert'
@@ -64,6 +98,12 @@ export function adminWorkshopsView(ctx) {
         el('span', {}, 'Publicar taller'),
         el('span', { 'aria-hidden': 'true' }, '→')
     );
+
+    const cancelEdit = el('button', {
+        type: 'button',
+        class: 'btn btn-secondary workshop-cancel',
+        hidden: true
+    }, 'Cancelar edición');
 
     const form = el('form', {
         class: 'workshop-form',
@@ -80,19 +120,164 @@ export function adminWorkshopsView(ctx) {
         ),
 
         error,
-        submit
+        submit,
+        cancelEdit
     );
+
+    const controls = [
+        title,
+        description,
+        mentor,
+        category,
+        dateTime,
+        maxCapacity
+    ];
 
     function setState(state, message = '') {
         form.dataset.state = state;
         error.textContent = message;
-        submit.disabled = state === 'loading';
+
+        const busy = state === 'loading' || loadingWorkshop;
+
+        submit.disabled = busy;
+        cancelEdit.disabled = busy;
+        workshopSelect.disabled = busy;
+
+        controls.forEach(control => {
+            control.disabled = busy;
+        });
 
         submit.firstElementChild.textContent =
             state === 'loading'
-                ? 'Publicando…'
-                : 'Publicar taller';
+                ? editingId !== null
+                    ? 'Guardando…'
+                    : 'Publicando…'
+                : editingId !== null
+                    ? 'Guardar cambios'
+                    : 'Publicar taller';
     }
+
+    async function loadWorkshops() {
+        workshopSelect.disabled = true;
+        selectionError.textContent = '';
+
+        try {
+            const workshops = await request('GET', '/api/workshops');
+
+            workshopSelect.replaceChildren(
+                el('option', { value: '' }, 'Crear nuevo taller'),
+
+                ...(workshops ?? []).map(workshop =>
+                    el('option', {
+                        value: workshop.id
+                    }, workshop.title)
+                )
+            );
+
+            workshopSelect.value = editingId ?? '';
+        } catch (err) {
+            workshopSelect.replaceChildren(
+                el('option', { value: '' }, 'Crear nuevo taller')
+            );
+
+            selectionError.textContent = err.message;
+        } finally {
+            workshopSelect.disabled =
+                loadingWorkshop || form.dataset.state === 'loading';
+        }
+    }
+
+    function resetForm() {
+        editingId = null;
+        currentWorkshop = null;
+
+        form.reset();
+
+        workshopSelect.value = '';
+
+        formTitle.textContent = 'Crear taller';
+
+        formDescription.textContent =
+            'Completa la información para publicar un nuevo taller.';
+
+        statusTitle.textContent = 'Estado inicial';
+
+        statusContainer.replaceChildren(
+            statusBadge('PROGRAMADO')
+        );
+
+        statusDescription.textContent =
+            'El taller se publicará como programado y podrá recibir inscripciones según los cupos disponibles.';
+
+        cancelEdit.hidden = true;
+
+        setState('idle');
+    }
+
+    async function loadWorkshop(id) {
+        loadingWorkshop = true;
+        selectionError.textContent = '';
+
+        setState('idle');
+
+        try {
+            const workshop = await request(
+                'GET',
+                `/api/workshops/${encodeURIComponent(id)}`
+            );
+
+            editingId = id;
+            currentWorkshop = workshop;
+
+            title.value = workshop.title ?? '';
+            description.value = workshop.description ?? '';
+            mentor.value = workshop.mentor ?? '';
+            category.value = workshop.category ?? '';
+
+            dateTime.value = String(
+                workshop.dateTime ?? ''
+            ).slice(0, 16);
+
+            maxCapacity.value = workshop.maxCapacity ?? '';
+
+            formTitle.textContent = 'Editar taller';
+
+            formDescription.textContent =
+                'Modifica la información del taller seleccionado.';
+
+            statusTitle.textContent = 'Estado actual';
+
+            statusContainer.replaceChildren(
+                statusBadge(workshop.status)
+            );
+
+            statusDescription.textContent =
+                'La edición de la información no modifica el estado del taller.';
+
+            cancelEdit.hidden = false;
+        } catch (err) {
+            resetForm();
+
+            selectionError.textContent = err.message;
+        } finally {
+            loadingWorkshop = false;
+            setState('idle');
+        }
+    }
+
+    workshopSelect.addEventListener('change', async () => {
+        if (!workshopSelect.value) {
+            resetForm();
+            return;
+        }
+
+        await loadWorkshop(workshopSelect.value);
+    });
+
+    cancelEdit.addEventListener('click', () => {
+        resetForm();
+        title.focus();
+    });
 
     form.addEventListener('input', () => {
         if (form.dataset.state === 'error') {
@@ -103,7 +288,12 @@ export function adminWorkshopsView(ctx) {
     form.addEventListener('submit', async event => {
         event.preventDefault();
 
-        if (form.dataset.state === 'loading') return;
+        if (
+            form.dataset.state === 'loading' ||
+            loadingWorkshop
+        ) return;
+
+        const isEditing = editingId !== null;
 
         const data = {
             title: title.value.trim(),
@@ -111,9 +301,12 @@ export function adminWorkshopsView(ctx) {
             mentor: mentor.value.trim(),
             category: category.value.trim(),
             dateTime: dateTime.value,
-            maxCapacity: Number(maxCapacity.value),
-            status: 'PROGRAMADO'
+            maxCapacity: Number(maxCapacity.value)
         };
+
+        if (!isEditing) {
+            data.status = 'PROGRAMADO';
+        }
 
         if (
             !data.title ||
@@ -127,9 +320,16 @@ export function adminWorkshopsView(ctx) {
 
         const selectedDate = new Date(data.dateTime);
 
+        const originalDate = String(
+            currentWorkshop?.dateTime ?? ''
+        ).slice(0, 16);
+
+        const dateChanged = data.dateTime !== originalDate;
+
         if (
             Number.isNaN(selectedDate.getTime()) ||
-            selectedDate.getTime() <= Date.now()
+            ((!isEditing || dateChanged) &&
+                selectedDate.getTime() <= Date.now())
         ) {
             setState('error', 'Selecciona una fecha y hora futura.');
             dateTime.focus();
@@ -149,12 +349,29 @@ export function adminWorkshopsView(ctx) {
         setState('loading');
 
         try {
-            await request('POST', '/api/workshops', data);
+            if (isEditing) {
+                await request(
+                    'PUT',
+                    `/api/workshops/${encodeURIComponent(editingId)}`,
+                    data
+                );
+            } else {
+                await request(
+                    'POST',
+                    '/api/workshops',
+                    data
+                );
+            }
 
-            form.reset();
-            setState('idle');
+            resetForm();
 
-            ctx.notify('Taller publicado correctamente.');
+            ctx.notify(
+                isEditing
+                    ? 'Taller actualizado correctamente.'
+                    : 'Taller publicado correctamente.'
+            );
+
+            await loadWorkshops();
 
             title.focus();
         } catch (err) {
@@ -162,12 +379,28 @@ export function adminWorkshopsView(ctx) {
         }
     });
 
+    loadWorkshops();
+
     return el('section', {
         class: 'view admin-workshops'
     },
         pageHead(
             'Administración de talleres',
-            'Crea y publica nuevas experiencias de aprendizaje.'
+            'Crea y administra experiencias de aprendizaje.'
+        ),
+
+        el('div', { class: 'workshop-selector' },
+
+            field(
+                'Seleccionar taller',
+                workshopSelect
+            ),
+
+            el('p', { class: 'workshop-selector-description' },
+                'Selecciona un taller existente para editarlo o crea uno nuevo.'
+            ),
+
+            selectionError
         ),
 
         el('div', { class: 'workshop-admin-layout' },
@@ -178,13 +411,9 @@ export function adminWorkshopsView(ctx) {
                     'ADMINISTRACIÓN / TALLERES'
                 ),
 
-                el('h2', { class: 'workshop-form-title' },
-                    'Crear taller'
-                ),
+                formTitle,
 
-                el('p', { class: 'workshop-form-description' },
-                    'Completa la información para publicar un nuevo taller.'
-                ),
+                formDescription,
 
                 form
             ),
@@ -209,13 +438,11 @@ export function adminWorkshopsView(ctx) {
                         '01'
                     ),
 
-                    el('h3', {}, 'Estado inicial'),
+                    statusTitle,
 
-                    statusBadge('PROGRAMADO'),
+                    statusContainer,
 
-                    el('p', {},
-                        'El taller se publicará como programado y podrá recibir inscripciones según los cupos disponibles.'
-                    )
+                    statusDescription
                 ),
 
                 el('div', { class: 'workshop-info-card' },
