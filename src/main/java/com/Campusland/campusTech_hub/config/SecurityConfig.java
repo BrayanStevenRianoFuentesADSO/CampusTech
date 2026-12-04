@@ -1,11 +1,13 @@
-﻿package com.Campusland.campusTech_hub.config;
+package com.Campusland.campusTech_hub.config;
 
+import com.Campusland.campusTech_hub.dto.ApiErrorResponse;
 import com.Campusland.campusTech_hub.security.JwtAuthenticationFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.ProviderManager;
@@ -18,6 +20,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.time.Instant;
 
 @Configuration
 public class SecurityConfig {
@@ -45,7 +50,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    JwtAuthenticationFilter jwtAuthenticationFilter,
-                                                   AuthenticationProvider authenticationProvider)
+                                                   AuthenticationProvider authenticationProvider,
+                                                   JsonMapper jsonMapper)
                                                     throws Exception{
         http.csrf(csrf->csrf.disable());
 
@@ -106,9 +112,16 @@ public class SecurityConfig {
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     response.setContentType("application/json");
                     response.setCharacterEncoding("UTF-8");
-                    response.getWriter().write(
-                            "{\"message\":\"Debe autenticarse para acceder a este recurso\"}"
+
+                    ApiErrorResponse error= new ApiErrorResponse(
+                            Instant.now(),
+                            HttpStatus.UNAUTHORIZED.value(),
+                            HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                            "Debe autenticarse para acceder a este recurso",
+                            request.getRequestURI()
                     );
+
+                    response.getWriter().write(jsonMapper.writeValueAsString(error));
 
                 })
                 .accessDeniedHandler((request, response, accessDeniedException) -> {
@@ -116,10 +129,16 @@ public class SecurityConfig {
                     response.setStatus(HttpServletResponse.SC_FORBIDDEN);
                     response.setContentType("application/json");
                     response.setCharacterEncoding("UTF-8");
-                    response.getWriter().write(
-                            "{\"message\":\"No tiene permisos para realizar esta accion\"}"
+
+                    ApiErrorResponse error= new ApiErrorResponse(
+                            Instant.now(),
+                            HttpStatus.FORBIDDEN.value(),
+                            HttpStatus.FORBIDDEN.getReasonPhrase(),
+                            "No tienes permisos",
+                            request.getRequestURI()
                     );
 
+                    response.getWriter().write(jsonMapper.writeValueAsString(error));
                 })
         );
         return  http.build();
