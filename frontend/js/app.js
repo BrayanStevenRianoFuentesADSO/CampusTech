@@ -3,11 +3,13 @@ import { el, notify } from './ui.js';
 import { catalogView } from './views/catalog.js';
 import { workshopView } from './views/workshop.js';
 import { enrollmentsView } from './views/enrollments.js';
+import { adminUsersView } from './views/admin-users.js';
 
 const routes = [
   { path: /^#\/catalogo$/, view: catalogView },
   { path: /^#\/talleres\/([^/]+)$/, view: workshopView },
   { path: /^#\/mis-inscripciones$/, view: enrollmentsView, role: 'USER' },
+  { path: /^#\/admin\/usuarios$/, view: adminUsersView, role: 'ADMIN' },
 ];
 
 const main = document.getElementById('main');
@@ -20,9 +22,8 @@ if (!session?.token) location.replace('index.html');
 else start();
 
 function start() {
-  // Las secciones de gestión ADMIN (talleres y usuarios) se añaden desde su propia rama.
   const tabs = admin
-    ? [['#/catalogo', 'Catálogo']]
+    ? [['#/catalogo', 'Catálogo'], ['#/admin/usuarios', 'Usuarios']]
     : [['#/catalogo', 'Catálogo'], ['#/mis-inscripciones', 'Mis inscripciones']];
   document.getElementById('tabs').replaceChildren(...tabs.map(([href, label]) => el('a', { href }, label)));
   document.getElementById('user-name').textContent = session.name || session.email || '';
@@ -65,7 +66,7 @@ async function render() {
       node = messageView('No se pudo cargar', err.message);
     }
   }
-  if (id !== renderId) return; // el usuario ya cambió de sección
+  if (id !== renderId) return;
 
   main.replaceChildren(node);
   main.removeAttribute('aria-busy');

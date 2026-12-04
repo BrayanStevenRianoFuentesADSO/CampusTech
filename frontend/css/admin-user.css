@@ -1,0 +1,273 @@
+.admin-users {
+    width: 100%;
+}
+
+.register-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.register-access {
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.register-eyebrow {
+    margin-bottom: 1.25rem;
+    color: var(--muted);
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+
+.register-title {
+    font-size: clamp(1.75rem, 4vw, 2.25rem);
+    font-weight: 650;
+    letter-spacing: -.03em;
+}
+
+.register-description {
+    margin-top: .625rem;
+    color: var(--muted);
+    font-size: .9375rem;
+}
+
+.register-form {
+    margin-top: 2rem;
+    animation: register-rise 450ms var(--ease-out) backwards;
+}
+
+.register-form .field {
+    margin-top: 1.125rem;
+}
+
+.register-form .field label {
+    margin-bottom: .5rem;
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.register-form input,
+.register-form select {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    padding: .75rem .875rem;
+    font: inherit;
+    font-size: .9375rem;
+    color: var(--ink);
+    background-color: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition: border-color 150ms var(--ease-out);
+}
+
+.register-form select {
+    padding-right: 2.5rem;
+}
+
+.register-form input::placeholder {
+    color: var(--dim);
+}
+
+.register-form input:hover,
+.register-form select:hover {
+    border-color: var(--soft);
+}
+
+.register-form input:focus-visible,
+.register-form select:focus-visible {
+    border-color: var(--muted);
+    outline: 1px solid var(--muted);
+    outline-offset: -2px;
+}
+
+.register-hint {
+    margin-top: .375rem;
+    color: var(--muted);
+    font-size: .75rem;
+}
+
+.register-submit {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    min-height: 3.25rem;
+    margin-top: 1.5rem;
+    padding: 0 1.25rem;
+    justify-content: space-between;
+    font-size: 1rem;
+}
+
+.register-submit span:last-child {
+    transition: transform 150ms var(--ease-out);
+}
+
+.register-submit:hover:not(:disabled) span:last-child {
+    transform: translateX(4px);
+}
+
+.register-form[data-state="loading"] .register-submit {
+    cursor: progress;
+    background: var(--ink);
+    color: var(--lime);
+}
+
+.register-form[data-state="loading"] .register-submit::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 40%;
+    height: 2px;
+    background: var(--lime);
+    animation: register-progress 1100ms linear infinite;
+}
+
+.register-error {
+    color: var(--danger);
+    font-size: .875rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.register-error:not(:empty) {
+    margin-top: 1.25rem;
+    padding-left: .75rem;
+    border-left: 2px solid var(--danger);
+}
+
+.register-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.register-info-label {
+    margin-bottom: 1.25rem;
+    color: var(--lime);
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+
+.register-info-title {
+    max-width: 14ch;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 650;
+    letter-spacing: -.04em;
+    line-height: 1.1;
+}
+
+.register-info-description {
+    max-width: 40ch;
+    margin-top: 1rem;
+    color: var(--soft);
+    font-size: .9375rem;
+    line-height: 1.6;
+}
+
+.register-roles {
+    display: grid;
+    gap: .875rem;
+    margin-top: 2rem;
+}
+
+.register-role-card {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: var(--ink-2);
+    border: 1px solid var(--ink-line);
+    border-radius: var(--radius);
+    transition: border-color 150ms var(--ease-out);
+}
+
+.register-role-card:hover {
+    border-color: var(--lime);
+}
+
+.register-role-number {
+    color: var(--lime);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -.04em;
+}
+
+.register-role-label {
+    display: inline-block;
+    margin-bottom: .5rem;
+    color: var(--lime);
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+}
+
+.register-role-card h3 {
+    color: var(--paper);
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.register-role-card p {
+    margin-top: .5rem;
+    color: var(--soft);
+    font-size: .875rem;
+    line-height: 1.5;
+}
+
+.register-info-note {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ink-line);
+    color: var(--dim);
+    font-size: .8125rem;
+}
+
+@keyframes register-rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes register-progress {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(250%);
+    }
+}
+
+@media (min-width: 900px) {
+    .register-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .register-form,
+    .register-form[data-state="loading"] .register-submit::after {
+        animation: none;
+    }
+
+    .admin-users * {
+        transition: none;
+    }
+}
