@@ -45,14 +45,13 @@ public class Workshop {
     private WorkshopStatus status;
 
     public Workshop(String title, String description,
-                    String mentorName, String category,
-                    LocalDateTime scheduledAt,
-                    Integer maxCapacity) {
+            String mentorName, String category,
+            LocalDateTime scheduledAt,
+            Integer maxCapacity) {
 
         if (maxCapacity == null || maxCapacity <= 0) {
             throw new IllegalArgumentException(
-                    "La capacidad máxima debe ser mayor que cero"
-            );
+                    "La capacidad máxima debe ser mayor que cero");
         }
 
         this.title = title;
@@ -80,15 +79,13 @@ public class Workshop {
 
         if (maxCapacity == null || maxCapacity <= 0) {
             throw new BusinessRuleException(
-                    "La capacidad máxima debe ser mayor que cero"
-            );
+                    "La capacidad máxima debe ser mayor que cero");
         }
 
         if (maxCapacity < this.occupiedSlots) {
             throw new BusinessRuleException(
                     "La capacidad máxima no puede ser inferior "
-                    + "a los cupos ocupados"
-            );
+                            + "a los cupos ocupados");
         }
 
         this.title = title;
@@ -103,8 +100,7 @@ public class Workshop {
 
         if (newStatus == null) {
             throw new BusinessRuleException(
-                    "El estado del taller es obligatorio"
-            );
+                    "El estado del taller es obligatorio");
         }
 
         this.status = newStatus;
@@ -113,8 +109,37 @@ public class Workshop {
     @Transient
     public boolean canAcceptEnrollments() {
 
-        return status != WorkshopStatus.CANCELADO
-                && status != WorkshopStatus.FINALIZADO
+        return status == WorkshopStatus.PROGRAMADO
                 && getAvailableSlots() > 0;
+    }
+
+    public void occupySlot() {
+
+        if (status != WorkshopStatus.PROGRAMADO) {
+            throw new BusinessRuleException(
+                    "Solo se permiten inscripciones en talleres programados");
+        }
+
+        if (occupiedSlots >= maxCapacity) {
+            throw new BusinessRuleException(
+                    "El taller no tiene cupos disponibles");
+        }
+
+        this.occupiedSlots++;
+    }
+
+    public void releaseSlot() {
+
+        if (status != WorkshopStatus.PROGRAMADO) {
+            throw new BusinessRuleException(
+                    "Solo se pueden cancelar inscripciones en talleres programados");
+        }
+
+        if (occupiedSlots <= 0) {
+            throw new BusinessRuleException(
+                    "El taller no tiene cupos ocupados para liberar");
+        }
+
+        this.occupiedSlots--;
     }
 }
