@@ -1,70 +1,105 @@
-import { request, enrollmentWorkshopId } from '../api.js';
-import { el, statusBadge, seatsMeter, formatDateTime, enrollBlockReason } from '../ui.js';
+import { request } from '../api.js';
+import { el, statusBadge, seatsMeter, seatInfo, dateBlock, formatDateTime, enrollBlockReason, loadError } from '../ui.js';
 import { enroll, cancel } from './enrollments.js';
 
 export async function workshopView(ctx, id) {
   const path = `/api/workshops/${encodeURIComponent(id)}`;
-  const [w, mine, attendees] = await Promise.all([
-    request('GET', path),
-    ctx.admin ? null : request('GET', '/api/enrollments/my'),
-    ctx.admin ? request('GET', `${path}/enrollments`) : null,
-  ]);
-  const enrolled = (mine ?? []).some((e) => enrollmentWorkshopId(e) === w.id);
+  let w;
+  let mine;
+  let attendees;
+  try {
+    [w, mine, attendees] = await Promise.all([
+      request('GET', path),
+      ctx.admin ? null : request('GET', '/api/enrollments/my'),
+      ctx.admin ? request('GET', `${path}/enrollments`) : null,
+    ]);
+  } catch (err) {
+    return loadError(ctx, err);
+  }
+  let enrolled = (mine ?? []).some((e) => e.workshop?.id === w.id);
 
+  const panel = el('aside', { class: 'panel', 'aria-label': 'Fecha, cupos e inscripción' });
+
+  // Inscribirse o cancelar repinta solo el panel; el foco pasa al elemento que explica el nuevo estado.
+  function paint(focus) {
+    panel.replaceChildren(
+      dateBlock(w.scheduledAt, { large: true }),
+      el('dl', {},
+        el('dt', {}, 'Cupos'), el('dd', {}, seatsMeter(w))),
+      ...(ctx.admin ? [] : [userActions()]));
+    if (focus) panel.querySelector(focus)?.focus();
+  }
+
+  function userActions() {
+    if (enrolled) {
+      return el('div', { class: 'actions' },
+        el('p', { class: 'tag', tabindex: '-1' }, 'Estás inscrito'),
+        w.status === 'PROGRAMADO'
+          ? el('button', {
+              type: 'button',
+              class: 'btn btn-danger',
+              onclick: async () => {
+                if (!await cancel(ctx, w)) return;
+                enrolled = false;
+                w = await request('GET', path).catch(() => w); // cupos al día
+                paint('.btn, .note');
+              },
+            }, 'Cancelar inscripción')
+          : el('p', { class: 'note' }, 'Ya no se puede cancelar: el taller no está programado.'));
+    }
+    const reason = enrollBlockReason(w, false);
+    if (reason) {
+      return el('div', { class: 'actions' },
+        el('p', { class: 'note', tabindex: '-1' }, reason),
+        el('a', { class: 'btn btn-on-ink', href: '#/catalogo' }, 'Ver otros talleres'));
+    }
+    const button = el('button', {
+      type: 'button',
+      class: 'btn btn-primary',
+      onclick: async () => {
+        const fresh = await enroll(ctx, w, button);
+        if (!fresh) return;
+        w = fresh;
+        enrolled = true;
+        paint('.tag');
+      },
+    }, 'Inscribirme');
+    return el('div', { class: 'actions' }, button,
+      el('p', { class: 'note' }, 'Puedes cancelar mientras el taller siga programado.'));
+  }
+
+  paint();
   return el('article', { class: 'view' },
     el('a', { class: 'back', href: '#/catalogo' }, '← Volver al catálogo'),
     el('div', { class: 'detail' },
-      el('div', { class: 'detail-body' },
-        el('p', { class: 'ws-cat' }, w.category || 'Sin categoría'),
-        el('h1', {}, w.title),
-        statusBadge(w.status),
-        el('p', { class: 'description' }, w.description || 'Sin descripción.')),
-      el('aside', { class: 'panel', 'aria-label': 'Datos del taller' },
-        el('dl', {},
-          el('dt', {}, 'Fecha'), el('dd', {}, formatDateTime(w.dateTime)),
-          el('dt', {}, 'Mentor'), el('dd', {}, w.mentor || '—'),
-          el('dt', {}, 'Cupos'), el('dd', {}, seatsMeter(w))),
-        !ctx.admin && userActions(ctx, w, enrolled))),
-    // fuera de .detail para que en móvil el panel de acciones quede antes de una lista larga
-    ctx.admin && attendeesSection(attendees ?? []));
+      el('header', { class: 'detail-head' },
+        el('p', { class: 'ws-eyebrow' },
+          w.category && el('span', { class: 'ws-cat' }, w.category),
+          statusBadge(w.status)),
+        el('h1', {}, w.title || 'Taller sin título'),
+        el('p', { class: 'detail-mentor' }, w.mentorName ? `Con ${w.mentorName}` : 'Mentor por confirmar')),
+      // en móvil el panel va antes de la descripción: la acción no queda enterrada bajo un texto largo
+      panel,
+      el('section', { class: 'detail-about' },
+        el('h2', {}, 'Sobre este taller'),
+        w.description
+          ? el('p', { class: 'description' }, w.description)
+          : el('p', { class: 'description description--none' }, 'Este taller todavía no tiene descripción.'))),
+    // fuera de .detail para que en móvil el panel quede antes de una lista larga
+    ctx.admin && attendeesSection(attendees ?? [], seatInfo(w).total));
 }
 
-function userActions(ctx, w, enrolled) {
-  if (enrolled) {
-    return el('div', { class: 'actions' },
-      el('p', { class: 'note' }, 'Ya estás inscrito en este taller.'),
-      w.status === 'PROGRAMADO'
-        ? el('button', { type: 'button', class: 'btn btn-danger', onclick: () => cancel(ctx, w) }, 'Cancelar inscripción')
-        : el('p', { class: 'note' }, 'Ya no es posible cancelar: el taller no está programado.'));
-  }
-  const reason = enrollBlockReason(w, false);
-  const button = el('button', {
-    type: 'button',
-    class: 'btn btn-primary',
-    disabled: Boolean(reason),
-    'aria-describedby': reason ? 'enroll-reason' : null,
-    onclick: () => enroll(ctx, w, button),
-  }, 'Inscribirme');
-  return el('div', { class: 'actions' }, button, reason && el('p', { id: 'enroll-reason', class: 'note' }, reason));
-}
-
-// supuesto: el DTO de inscrito trae userName/userEmail/enrolledAt o un objeto user; ajustar al confirmar el backend.
-const attendee = (e) => ({
-  name: e.userName ?? e.user?.name ?? e.name ?? '—',
-  email: e.userEmail ?? e.user?.email ?? e.email ?? '—',
-  date: e.enrolledAt ?? e.enrollmentDate,
-});
-
-function attendeesSection(list) {
+// EnrollmentAttendeeResponse: { enrollmentId, userId, name, email, enrolledAt }.
+function attendeesSection(list, total) {
   return el('section', { class: 'attendees', 'aria-labelledby': 'attendees-title' },
-    el('h2', { id: 'attendees-title' }, `Inscritos (${list.length})`),
+    el('h2', { id: 'attendees-title' }, 'Inscritos', el('span', { class: 'ws-group-count' }, `${list.length} de ${total}`)),
     list.length
       ? el('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-labelledby': 'attendees-title' },
           el('table', { class: 'table' },
             el('thead', {}, el('tr', {}, ['Nombre', 'Correo', 'Inscripción'].map((t) => el('th', { scope: 'col' }, t)))),
-            el('tbody', {}, list.map(attendee).map((a) => el('tr', {},
-              el('td', {}, a.name),
-              el('td', {}, a.email),
-              el('td', {}, a.date ? formatDateTime(a.date, { dateStyle: 'medium', timeStyle: 'short' }) : '—'))))))
-      : el('p', { class: 'state' }, 'Todavía no hay inscritos.'));
+            el('tbody', {}, list.map((a) => el('tr', {},
+              el('td', {}, a.name || '—'),
+              el('td', {}, a.email ? el('a', { href: `mailto:${a.email}` }, a.email) : '—'),
+              el('td', { class: 'num' }, a.enrolledAt ? formatDateTime(a.enrolledAt, { dateStyle: 'medium', timeStyle: 'short' }) : '—'))))))
+      : el('p', { class: 'ws-group-empty' }, 'Todavía no hay inscritos en este taller.'));
 }

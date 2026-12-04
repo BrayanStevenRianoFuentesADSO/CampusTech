@@ -19,6 +19,7 @@ export class ApiError extends Error {
 }
 
 // Único punto de acceso a la API. Error estándar del backend: { timestamp, status, error, message, path }.
+// Las respuestas sin cuerpo (204 al cancelar una inscripción) devuelven null.
 export async function request(method, path, body, { auth = true } = {}) {
   const headers = { 'Content-Type': 'application/json' };
   const token = getSession()?.token;
@@ -49,6 +50,3 @@ export async function request(method, path, body, { auth = true } = {}) {
     data,
   );
 }
-
-// supuesto: cada inscripción trae workshopId o un objeto workshop con id; confirmar con el DTO del backend.
-export const enrollmentWorkshopId = (enrollment) => enrollment.workshopId ?? enrollment.workshop?.id;
