@@ -3,11 +3,14 @@ package com.Campusland.campusTech_hub.service;
 import com.Campusland.campusTech_hub.dto.WorkshopRequest;
 import com.Campusland.campusTech_hub.dto.WorkshopResponse;
 import com.Campusland.campusTech_hub.entity.Workshop;
+import com.Campusland.campusTech_hub.entity.WorkshopStatus;
 import com.Campusland.campusTech_hub.repository.WorkshopRepository;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -30,5 +33,52 @@ public class WorkshopService {
         Workshop savedWorkshop = workshopRepository.save(workshop);
 
         return WorkshopResponse.fromEntity(savedWorkshop);
+    }
+
+    @Transactional(readOnly = true)
+    public List<WorkshopResponse> getAllWorkshops(
+            WorkshopStatus status,
+            String category) {
+
+        List<Workshop> workshops;
+
+        boolean hasCategory = category != null && !category.isBlank();
+
+        if (status != null && hasCategory) {
+
+            workshops = workshopRepository
+                    .findByStatusAndCategoryIgnoreCase(
+                            status, category.trim()
+                    );
+
+        } else if (status != null) {
+
+            workshops = workshopRepository.findByStatus(status);
+
+        } else if (hasCategory) {
+
+            workshops = workshopRepository
+                    .findByCategoryIgnoreCase(category.trim());
+
+        } else {
+
+            workshops = workshopRepository.findAll();
+        }
+
+        return workshops.stream()
+                .map(WorkshopResponse::fromEntity)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public WorkshopResponse getWorkshopById(Long id) {
+
+        Workshop workshop = workshopRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "No se encontró el taller con ID: " + id
+                ));
+
+        return WorkshopResponse.fromEntity(workshop);
     }
 }
