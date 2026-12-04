@@ -1,7 +1,8 @@
-
 package com.Campusland.campusTech_hub.config;
 
 import com.Campusland.campusTech_hub.security.JwtAuthenticationFilter;
+
+import jakarta.servlet.DispatcherType;
 
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -70,23 +71,41 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // Inicio de sesión público
+                     
+                        .dispatcherTypeMatchers(
+                                DispatcherType.ERROR
+                        ).permitAll()
+
+                   
                         .requestMatchers(
                                 HttpMethod.POST, "/api/auth/login"
                         ).permitAll()
 
-                        // Creación de talleres: Solo ADMIN
+                      
                         .requestMatchers(
                                 HttpMethod.POST, "/api/workshops"
                         ).hasRole("ADMIN")
 
-                        // Consulta y filtrado: ADMIN y USER
+                    
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/workshops",
                                 "/api/workshops/{id}"
                         ).hasAnyRole("ADMIN", "USER")
 
+                       
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/workshops/{id}"
+                        ).hasRole("ADMIN")
+
+                        
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/workshops/{id}/status"
+                        ).hasRole("ADMIN")
+
+                        
                         .anyRequest().denyAll()
                 )
 
