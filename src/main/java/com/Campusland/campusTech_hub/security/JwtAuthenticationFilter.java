@@ -20,8 +20,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 @Component
-public class JwtAuthenticationFilter extends OncePerRequestFilter{// OncePerRequestFilter facilita la construccion de filtros http y evita que se ejecuten
-    //repetidamente dentro del mismo despacho de una peticion
+public class JwtAuthenticationFilter extends OncePerRequestFilter{
 
     private final JwtDecoder jwtDecoder;
     private final UserDetailsService userDetailsService;
@@ -32,9 +31,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{// OncePerRequ
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, //contiene la peticion HTTP que envia el frontend al backend
-                                    HttpServletResponse response,//Representa la respuesta HTTP que podemos enviar al cliente o frontend
-                                    FilterChain filterChain)//permite continuar hacia los sigientes filtros y si corresponde, hacia el controlador
+    protected void doFilterInternal(HttpServletRequest request, 
+                                    HttpServletResponse response,
+                                    FilterChain filterChain)
             throws ServletException, IOException {
 
         String authHeader= request.getHeader("Authorization");
