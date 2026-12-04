@@ -338,3 +338,75 @@ Rama: feat/luisabreo-workshops.
 Commit: pendiente de registrar.
 
 Mensaje de commit propuesto: feat(workshops): implement workshop management, filtering and status updates.
+
+## 4 de diciembre de 2026 — Integración de autenticación y gestión de talleres
+
+### Asistencia solicitada
+
+- Comparación de las ramas feat/juandavid-auth y feat/luisabreo-workshops.
+- Planificación de una estrategia de integración segura mediante Git Merge.
+- Creación de una rama de respaldo y una rama temporal de integración.
+- Resolución de conflictos en SecurityConfig.java.
+- Unificación del manejo global de excepciones.
+- Adaptación del módulo de talleres a la configuración de Swagger y OpenAPI.
+- Diagnóstico de problemas de sincronización de dependencias en Visual Studio Code.
+- Diagnóstico de problemas de conexión con MySQL.
+- Ejecución guiada de pruebas de regresión.
+
+### Archivos intervenidos
+
+- SecurityConfig.java
+- WorkshopService.java
+- WorkshopController.java
+- GlobalExceptionHandler.java (eliminado para evitar duplicidad).
+- .env (configuración local excluida del repositorio).
+- AI_USAGE.md
+
+### Soluciones aplicadas
+
+- Integración de la configuración de seguridad desarrollada por Juan, conservando los permisos del módulo de talleres y el manejo de DispatcherType.ERROR.
+- Centralización del manejo de excepciones mediante ApiExceptionHandler.java.
+- Sustitución de ResponseStatusException por ResourceNotFoundException en WorkshopService.
+- Incorporación de la configuración CORS al entorno local.
+- Incorporación de las anotaciones Tag, SecurityRequirement, Operation, ApiResponses y ApiResponse en WorkshopController.
+- Corrección del envío del token JWT desde Swagger mediante el esquema bearerAuth.
+- Documentación de los cinco endpoints del módulo de talleres.
+
+### Validaciones técnicas realizadas
+
+- Compilación exitosa mediante Gradle.
+- Resolución de los conflictos registrados por Git.
+- Arranque del proyecto integrado.
+- Acceso a Swagger UI.
+- Autenticación mediante JWT con los roles ADMIN y USER.
+- Consulta, filtrado y actualización de talleres.
+- Cambio de estado operativo de talleres.
+- Verificación de las restricciones de acceso según el rol.
+- Comprobación de las respuestas HTTP 404 y 409 mediante el nuevo manejador de excepciones.
+- Verificación del funcionamiento del módulo de usuarios.
+- Ejecución de pruebas de regresión de ambos módulos.
+
+### Prompts reconstruidos a partir de los temas trabajados
+
+- Integrar correctamente los cambios de la rama de mi compañero con los cambios de mi módulo
+- Compara los proyectos actualizados e identifica posibles conflictos.
+- Ayúdame a resolver los conflictos de SecurityConfig.java.
+- ¿Cómo podemos unificar los manejadores de excepciones sin afectar el módulo de talleres?
+- ¿Por qué Visual Studio Code muestra errores de Swagger si Gradle compila correctamente?
+- Swagger devuelve 401 Unauthorized cuando no deberia, solucion optima
+- Revisa el proyecto actualizado y ayúdame a documentar correctamente WorkshopController siguiendo el estilo de mi compañero.
+- Guíame en las pruebas de regresión de ambos módulos.
+
+### Resultados obtenidos
+
+Se integraron los módulos de autenticación, usuarios y gestión de talleres en una rama temporal, conservando las funcionalidades desarrolladas por ambos integrantes.
+
+Las pruebas de regresión fueron ejecutadas localmente y confirmadas por el desarrollador.
+
+### Evidencia de control de versiones
+
+- Rama de origen: feat/juandavid-auth.
+- Rama de destino: feat/luisabreo-workshops.
+- Rama de respaldo: backup/luisabreo-workshops.
+- Rama de integración: integration/auth-workshops.
+- Commit de integración: pendiente de registrar.

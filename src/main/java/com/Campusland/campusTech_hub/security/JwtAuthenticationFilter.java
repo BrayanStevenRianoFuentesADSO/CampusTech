@@ -1,10 +1,12 @@
 package com.Campusland.campusTech_hub.security;
 
 
+import com.Campusland.campusTech_hub.dto.ApiErrorResponse;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -16,18 +18,22 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
+import java.time.Instant;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter{
 
     private final JwtDecoder jwtDecoder;
     private final UserDetailsService userDetailsService;
+    private final JsonMapper jsonMapper;
 
-    public JwtAuthenticationFilter(JwtDecoder jwtDecoder, UserDetailsService userDetailsService) {
+    public JwtAuthenticationFilter(JwtDecoder jwtDecoder, UserDetailsService userDetailsService, JsonMapper jsonMapper) {
         this.jwtDecoder = jwtDecoder;
         this.userDetailsService = userDetailsService;
+        this.jsonMapper = jsonMapper;
     }
 
     @Override
@@ -69,11 +75,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter{
 
             response.setContentType("application/json");
             response.setCharacterEncoding("UTF-8");
-            response.getWriter().write("{\"message\":\"Token inválido o expirado\"}");
+            ApiErrorResponse error= new ApiErrorResponse(
+                    Instant.now(),
+                    HttpStatus.UNAUTHORIZED.value(),
+                    HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                    "Token invalido o expirado",
+                    request.getRequestURI()
+            );
+
+            response.getWriter().write(jsonMapper.writeValueAsString(error));
+
             return;
         }
         filterChain.doFilter(request, response);
-
-
     }
 }

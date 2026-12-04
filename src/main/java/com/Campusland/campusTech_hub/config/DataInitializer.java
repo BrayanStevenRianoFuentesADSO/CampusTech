@@ -27,7 +27,7 @@ public class DataInitializer {
             if(!userRepository.existsByRole(Role.ADMIN)){
             System.out.println("No existe un administrador. Creando administrador inicial.");
                 UserRequest user= new UserRequest(name, email, password, Role.ADMIN);
-                userService.registrar(user);
+                userService.register(user);
             }
         };
     }

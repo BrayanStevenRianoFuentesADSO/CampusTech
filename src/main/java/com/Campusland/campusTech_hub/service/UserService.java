@@ -28,7 +28,7 @@ public class UserService {
     }
 
     @Transactional
-    public UserResponse registrar(@Valid @NotNull UserRequest request){
+    public UserResponse register(@Valid @NotNull UserRequest request){
         String email=request.email().strip().toLowerCase(Locale.ROOT);
 
         if(userRepository.existsByEmail(email)){
@@ -42,9 +42,9 @@ public class UserService {
 
         User user= new User(request.name().strip(),email,hash,request.role());
 
-        User guardar= userRepository.save(user);
+        User savedUser= userRepository.save(user);
 
-        return toResponse(guardar);
+        return toResponse(savedUser);
     }
 
     private UserResponse toResponse(User user){

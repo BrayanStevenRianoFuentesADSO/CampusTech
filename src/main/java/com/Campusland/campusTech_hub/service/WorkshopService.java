@@ -10,8 +10,7 @@ import com.Campusland.campusTech_hub.repository.WorkshopRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
+import com.Campusland.campusTech_hub.exception.ResourceNotFoundException;
 
 import java.util.List;
 
@@ -113,11 +112,9 @@ public class WorkshopService {
     }
 
     private Workshop findWorkshopOrThrow(Long id) {
-
-        return workshopRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "No se encontró el taller con ID: " + id
-                ));
-    }
+    return workshopRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                    "No se encontró el taller con ID: " + id
+            ));
+}
 }
