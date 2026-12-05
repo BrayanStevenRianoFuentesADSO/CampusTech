@@ -1,0 +1,141 @@
+/* Login — «Carnet de camper»: el formulario es el carnet que cuelga de la cinta.
+   Sin registro público: el carnet lo entrega un administrador, y eso dice el talón.
+   Paleta y tipografía oficiales de Campuslands (tokens de styles.css). */
+
+.login-page {
+  --texto-2: rgb(17 17 17 / .72);
+  --borde-campo: rgb(17 17 17 / .5);
+  min-height: 100vh; min-height: 100dvh;
+  overflow-x: clip;
+  background: radial-gradient(70rem 34rem at 50% -6rem, rgb(94 57 218 / .28), transparent 70%) var(--ink);
+  color: var(--ink);
+}
+.login-page :focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+
+/* Cinta + gancho + carnet forman un péndulo que cuelga del borde superior. */
+.colgante {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 0 1rem 2.5rem; transform-origin: 50% 0;
+  transition: opacity 240ms var(--ease-in);
+}
+.is-leaving .colgante { opacity: 0; }
+.cinta {
+  width: 42px; height: clamp(3.5rem, 13vh, 8rem);
+  background: linear-gradient(90deg, var(--accent-purple) 0 5px, var(--purple) 5px calc(100% - 5px), var(--accent-purple) calc(100% - 5px));
+}
+.gancho {
+  position: relative; z-index: 2; width: 30px; height: 44px; margin-bottom: -27px;
+  border: 4px solid var(--gray); border-radius: 9px;
+  box-shadow: 0 2px 4px rgb(0 0 0 / .5);
+}
+.gancho::before { /* remate de la cinta sobre el gancho */
+  content: ""; position: absolute; left: 50%; top: -6px; width: 42px; height: 10px; translate: -50% 0;
+  background: var(--accent-purple); border-radius: 0 0 4px 4px;
+}
+
+.carnet {
+  position: relative; width: min(100%, 392px); overflow: hidden;
+  background: var(--white); border-radius: 22px;
+  box-shadow: 0 1px 1px rgb(0 0 0 / .3), 0 12px 24px rgb(0 0 0 / .35), 0 40px 80px rgb(0 0 0 / .45);
+}
+.carnet-cab {
+  position: relative; display: flex; align-items: center; gap: .875rem;
+  padding: 2.75rem 1.5rem 1.25rem; background: var(--ink-2); color: var(--white);
+}
+.ranura { /* por donde pasa el gancho */
+  position: absolute; top: 14px; left: 50%; translate: -50% 0; width: 64px; height: 12px;
+  background: var(--ink); border-radius: 6px;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / .8), 0 1px 0 rgb(233 233 233 / .12);
+}
+.foto {
+  flex: none; display: grid; place-items: center; width: 60px; height: 60px;
+  background: var(--gray-800); border-radius: 14px; box-shadow: 0 0 0 1px rgb(86 180 255 / .55);
+}
+.foto img { display: block; width: 38px; height: auto; }
+.marca { font-weight: 700; font-size: 1.5rem; letter-spacing: -.02em; line-height: 1.1; }
+.marca b { font-weight: inherit; color: var(--accent); }
+.tipo { font-size: .875rem; color: var(--gray); }
+
+.carnet-cuerpo { padding: 1.5rem 1.5rem 1.625rem; }
+.carnet-cuerpo h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+.sub { margin-top: .25rem; font-size: .9375rem; color: var(--texto-2); text-wrap: pretty; }
+
+/* Siempre en el árbol (role="alert"); vacío no ocupa espacio. */
+.error {
+  margin-top: 1rem; padding: .625rem .75rem;
+  font-size: .875rem; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere;
+  color: var(--danger); background: rgb(180 35 24 / .08); border-radius: 10px;
+}
+.error:empty { display: none; }
+
+.carnet .field { margin-top: 1rem; }
+.carnet input {
+  display: block; width: 100%; min-width: 0; height: 50px; padding: 0 .875rem;
+  font: inherit; font-size: 1rem; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--borde-campo); border-radius: 10px;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.carnet input::placeholder { color: rgb(17 17 17 / .62); opacity: 1; }
+.carnet input:focus-visible { outline: none; background: var(--white); border-color: var(--purple); box-shadow: 0 0 0 3px rgb(94 57 218 / .3); }
+.carnet input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.carnet input[aria-invalid="true"]:focus-visible { box-shadow: 0 0 0 3px rgb(180 35 24 / .25); }
+
+.entrar {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 52px; margin-top: 1.375rem; padding: 0 2.75rem;
+  font: inherit; font-weight: 600; color: var(--white);
+  background: var(--purple); border: 0; border-radius: 10px; cursor: pointer;
+  transition: transform 140ms var(--ease-out), box-shadow 150ms ease;
+}
+.entrar:active:not(:disabled) { transform: scale(.97); }
+.entrar:disabled { cursor: progress; }
+@media (hover: hover) and (pointer: fine) {
+  .entrar:hover:not(:disabled) { box-shadow: 0 0 0 3px rgb(147 122 230 / .5); }
+}
+
+/* Procesando: un punto que gira junto a «Entrando…». Posición fija para no mover el texto. */
+.entrar-spin {
+  position: absolute; right: 1.125rem; top: 50%; width: 1.125rem; height: 1.125rem; margin-top: -.5625rem;
+  border: 1.5px solid rgb(255 255 255 / .35); border-radius: 50%;
+  opacity: 0; transition: opacity 150ms var(--ease-out);
+}
+.entrar-spin::after {
+  content: ""; position: absolute; left: 50%; top: -3.5px; width: 6px; height: 6px; margin-left: -3px;
+  border-radius: 50%; background: var(--white);
+}
+.carnet[data-state="loading"] .entrar-spin { opacity: 1; animation: entrar-giro 700ms linear infinite; }
+@keyframes entrar-giro { to { transform: rotate(1turn); } }
+
+/* Línea de corte con muescas: debajo va el talón. */
+.corte { position: relative; border-top: 2px dashed rgb(17 17 17 / .28); }
+.corte::before, .corte::after { content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); }
+.corte::before { left: -11px; }
+.corte::after { right: -11px; }
+.talon {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem 1.25rem; align-items: end;
+  padding: 1.125rem 1.5rem 1.375rem; background: var(--paper);
+}
+.nota { font-size: .8125rem; color: var(--texto-2); text-wrap: pretty; }
+.lema { margin-top: .375rem; font-size: .8125rem; font-weight: 600; color: var(--purple); }
+.barras {
+  width: 84px; height: 46px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 6px, transparent 6px 9px, var(--ink) 9px 13px, transparent 13px 15px, var(--ink) 15px 16px, transparent 16px 21px);
+}
+
+@media (max-height: 760px) { .cinta { height: 2.5rem; } }
+
+/* Un solo gesto al cargar: el carnet se balancea y queda quieto. */
+@media (prefers-reduced-motion: no-preference) {
+  .colgante { animation: balanceo 1100ms cubic-bezier(0.3, 0, 0.3, 1) both; }
+  @keyframes balanceo {
+    0% { transform: rotate(5deg); }
+    35% { transform: rotate(-2.4deg); }
+    65% { transform: rotate(1deg); }
+    85% { transform: rotate(-.3deg); }
+    100% { transform: rotate(0); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .colgante { transition: none; }
+  .carnet[data-state="loading"] .entrar-spin { animation: none; }
+}

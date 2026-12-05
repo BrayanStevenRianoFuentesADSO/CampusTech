@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <title>Iniciar sesión · CampusTech</title>
+  <meta name="description" content="Accede a CampusTech para inscribirte en talleres y mentorías técnicas de tu campus.">
+  <meta name="theme-color" content="#111111">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/login.css">
+  <script type="module" src="js/login.js"></script>
+</head>
+<body class="login-page">
+  <!-- El formulario es el carnet de camper que cuelga de la cinta. -->
+  <main class="colgante">
+    <div class="cinta" aria-hidden="true"></div>
+    <div class="gancho" aria-hidden="true"></div>
+
+    <form id="login-form" class="carnet" data-state="idle" aria-labelledby="login-title">
+      <header class="carnet-cab">
+        <span class="ranura" aria-hidden="true"></span>
+        <span class="foto"><img src="assets/campuslands-casco.svg" alt="" width="38" height="30"></span>
+        <div>
+          <p class="marca">Campus<b>Tech</b></p>
+          <p class="tipo">Carnet de camper</p>
+        </div>
+      </header>
+
+      <div class="carnet-cuerpo">
+        <h1 id="login-title">Inicia sesión</h1>
+        <p class="sub">Tu correo y tu contraseña son el carnet para entrar a los talleres.</p>
+        <div id="login-error" class="error" role="alert"></div>
+        <div class="field">
+          <label for="email">Correo electrónico</label>
+          <input id="email" name="email" type="email" autocomplete="username" spellcheck="false" autocapitalize="none" placeholder="nombre@campus.edu" required>
+        </div>
+        <div class="field">
+          <label for="password">Contraseña</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="entrar">
+          <span>Entrar</span>
+          <span class="entrar-spin" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="corte" aria-hidden="true"></div>
+      <footer class="talon">
+        <div>
+          <p class="nota">No hay registro público. Tu cuenta la crea un administrador.</p>
+          <p class="lema">#HackeandoVidas</p>
+        </div>
+        <div class="barras" aria-hidden="true"></div>
+      </footer>
+    </form>
+  </main>
+</body>
+</html>

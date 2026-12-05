@@ -1,0 +1,8 @@
+/* Administración de talleres (ADMIN). El listado reutiliza las filas del catálogo y el formulario
+   las clases comunes de styles.css; aquí solo queda el bloque de cambio de estado. */
+.status-actions {
+  display: grid; gap: .875rem; width: 100%;
+  margin-top: .25rem; padding-top: 1rem; border-top: 1px solid var(--hairline);
+}
+.status-actions .btn { min-height: 48px; }
+.info-card .seats { font-size: 1rem; font-weight: 600; color: var(--text); }

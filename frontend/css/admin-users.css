@@ -1,0 +1,20 @@
+/* Gestión de usuarios (ADMIN). El formulario y las tarjetas usan las clases comunes de styles.css. */
+
+/* Roles: etiqueta técnica a la izquierda, nombre y alcance a la derecha. */
+.role-list, .created-list { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; }
+.role-list li {
+  display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: .75rem; align-items: start;
+  padding: .875rem 0; border-top: 1px solid var(--hairline);
+}
+.role-list .role { justify-self: start; margin-top: .125rem; }
+.role-list h3 { font-size: 1rem; font-weight: 600; line-height: 1.3; }
+.role-list p { margin-top: .25rem; }
+
+/* Usuarios creados en esta visita (la API no tiene listado). */
+.created-list li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .125rem .75rem; align-items: center;
+  padding: .75rem 0; border-top: 1px solid var(--hairline);
+}
+.created-name { font-weight: 600; overflow-wrap: anywhere; }
+.created-email { grid-column: 1; font-size: .875rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.created-list .role { grid-column: 2; grid-row: 1 / span 2; }
