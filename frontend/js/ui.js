@@ -11,6 +11,39 @@ export function el(tag, props = {}, ...children) {
   return node;
 }
 
+// Iconos propios: trazo simple, un solo grosor y currentColor. Son trazados fijos, nunca datos del servidor.
+const ICONS = {
+  home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  calendar: 'M4 5h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 10h18M8 3v4M16 3v4',
+  bookmark: 'M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1zM9 10l2 2 4-4',
+  clipboard: 'M9 3h6v4H9zM9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h6',
+  users: 'M16 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM21 20v-1a4 4 0 0 0-3-3.85M16 4.15a3.5 3.5 0 0 1 0 6.7',
+  plus: 'M12 5v14M5 12h14',
+  'user-plus': 'M15 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19 8v6M16 11h6',
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+};
+
+export function icon(name) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  for (const [key, value] of Object.entries({
+    class: 'icon', viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor',
+    'stroke-width': 1.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false',
+  })) svg.setAttribute(key, value);
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', ICONS[name]);
+  svg.append(path);
+  return svg;
+}
+
+// Iniciales del avatar: primera letra del primer y del último nombre. Array.from respeta emojis y letras compuestas.
+export function initials(name) {
+  const words = String(name ?? '').split('@')[0].trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '';
+  const first = (word) => Array.from(word)[0] ?? '';
+  return (first(words[0]) + (words.length > 1 ? first(words.at(-1)) : '')).toUpperCase();
+}
+
 export const STATUS_LABELS = {
   PROGRAMADO: 'Programado',
   EN_CURSO: 'En curso',
@@ -78,7 +111,7 @@ export function enrollBlockReason(workshop, enrolled) {
   return null;
 }
 
-// Fecha como en la agenda del login: día de la semana, número grande, mes y hora. Hoy va en tinta y lima.
+// Fecha como en la agenda del login: día de la semana, número grande, mes y hora. Hoy va resaltado en celeste.
 // large: variante del panel del detalle, con el día de la semana y el mes completos.
 export function dateBlock(value, { large = false } = {}) {
   const date = toDate(value);
@@ -130,7 +163,7 @@ export const loadError = (ctx, err) =>
       el('p', { class: 'alert' }, err.message),
       el('div', { class: 'empty-actions' },
         err.status !== 404 && el('button', { type: 'button', class: 'btn btn-primary', onclick: ctx.refresh }, 'Reintentar'),
-        el('a', { class: 'btn btn-secondary', href: '#/catalogo' }, 'Ir al catálogo'))));
+        el('a', { class: 'btn btn-secondary', href: '#/inicio' }, 'Ir al inicio'))));
 
 export const pageHead = (title, lead, ...rest) =>
   el('header', { class: 'page-head' },

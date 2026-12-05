@@ -1,612 +1,246 @@
 import { request } from '../api.js';
 import {
-    el,
-    field,
-    pageHead,
-    statusBadge,
-    STATUS_LABELS,
-    options,
-    confirmDialog
+  el, icon, field, pageHead, statusBadge, STATUS_LABELS, options, confirmDialog,
+  workshopRow, workshopGroup, emptyState, loadError, seatsMeter, seatInfo, isActive, toDate,
 } from '../ui.js';
 
-export function adminWorkshopsView(ctx) {
-    let editingId = null;
-    let currentWorkshop = null;
-    let loadingWorkshop = false;
-    let loadingList = false;
-    let changingStatus = false;
+const LIST = '#/admin/talleres';
+const MAX_INT = 2147483647; // Integer de Java
+const time = (w) => toDate(w.scheduledAt)?.getTime() ?? Infinity;
 
-    const workshopSelect = el('select', {
-        id: 'workshop-select',
-        disabled: true
-    },
-        el('option', { value: '' }, 'Cargando talleres…')
-    );
+// Listado de administración: cada taller con sus cupos y el acceso a editarlo.
+export async function adminWorkshopsView(ctx) {
+  let items;
+  try {
+    items = (await request('GET', '/api/workshops')) ?? [];
+  } catch (err) {
+    return loadError(ctx, err);
+  }
 
-    const selectionError = el('p', {
-        class: 'workshop-form-error',
-        role: 'alert'
-    });
+  const create = () => el('a', { class: 'btn btn-primary', href: `${LIST}/nuevo` }, icon('plus'), 'Crear taller');
+  const row = (w) => workshopRow(w, seatsMeter(w),
+    el('a', {
+      class: 'btn btn-secondary btn-sm',
+      href: `${LIST}/${encodeURIComponent(w.id)}`,
+      'aria-label': `Editar ${w.title}`,
+    }, 'Editar'));
+  const active = items.filter(isActive).sort((a, b) => time(a) - time(b));
+  const closed = items.filter((w) => !isActive(w)).sort((a, b) => time(b) - time(a));
 
-    const title = el('input', {
-        id: 'workshop-title',
-        name: 'title',
-        type: 'text',
-        maxlength: 150,
-        placeholder: 'Ej. Introducción a Spring Boot',
-        required: true
-    });
+  return el('section', { class: 'view admin-workshops' },
+    pageHead('Administrar talleres',
+      'Edita la información y el estado de cada taller. Entra en el título para ver sus inscritos.',
+      create()),
+    items.length
+      ? [
+          workshopGroup('Programados y en curso', active.map(row),
+            el('p', { class: 'ws-group-empty' }, 'No hay talleres activos.')),
+          closed.length > 0 && workshopGroup('Finalizados y cancelados', closed.map(row)),
+        ]
+      : emptyState('Todavía no hay talleres', 'Crea el primero para abrir inscripciones.', create()));
+}
 
-    const description = el('textarea', {
-        id: 'workshop-description',
-        name: 'description',
-        placeholder: 'Describe el contenido del taller',
-        rows: 5,
-        required: true
-    });
+// Formulario de creación (sin id) o edición (con id). El estado se cambia aparte, con PATCH.
+export async function adminWorkshopFormView(ctx, id) {
+  let currentWorkshop = null;
+  if (id !== undefined) {
+    try {
+      currentWorkshop = await request('GET', `/api/workshops/${encodeURIComponent(id)}`);
+    } catch (err) {
+      return loadError(ctx, err);
+    }
+  }
+  const isEditing = currentWorkshop !== null;
+  const occupied = isEditing ? seatInfo(currentWorkshop).taken : 0;
+  let changingStatus = false;
 
-    const mentor = el('input', {
-        id: 'workshop-mentor',
-        name: 'mentorName',
-        type: 'text',
-        maxlength: 150,
-        placeholder: 'Nombre del mentor',
-        required: true
-    });
+  // Límites de WorkshopRequest / WorkshopUpdateRequest.
+  const title = el('input', {
+    id: 'workshop-title', name: 'title', type: 'text', maxlength: 150,
+    placeholder: 'Ej. Introducción a Spring Boot', autocomplete: 'off', required: true,
+    value: currentWorkshop?.title ?? '',
+  });
+  const description = el('textarea', {
+    id: 'workshop-description', name: 'description', rows: 5,
+    placeholder: 'Describe el contenido del taller', required: true,
+  }, currentWorkshop?.description ?? '');
+  const mentor = el('input', {
+    id: 'workshop-mentor', name: 'mentorName', type: 'text', maxlength: 150,
+    placeholder: 'Nombre del mentor', autocomplete: 'off', required: true,
+    value: currentWorkshop?.mentorName ?? '',
+  });
+  const category = el('input', {
+    id: 'workshop-category', name: 'category', type: 'text', maxlength: 100,
+    placeholder: 'Ej. Backend', autocomplete: 'off', required: true,
+    value: currentWorkshop?.category ?? '',
+  });
+  const dateTime = el('input', {
+    id: 'workshop-date', name: 'scheduledAt', type: 'datetime-local', required: true,
+    // LocalDateTime sin zona: los 16 primeros caracteres son justo el formato de datetime-local.
+    value: String(currentWorkshop?.scheduledAt ?? '').slice(0, 16),
+  });
+  const maxCapacity = el('input', {
+    id: 'workshop-capacity', name: 'maxCapacity', type: 'number', inputmode: 'numeric',
+    placeholder: 'Ej. 30', min: Math.max(1, occupied), max: MAX_INT, step: 1, required: true,
+    value: currentWorkshop?.maxCapacity ?? '',
+  });
+  const controls = [title, description, mentor, category, dateTime, maxCapacity];
 
-    const category = el('input', {
-        id: 'workshop-category',
-        name: 'category',
-        type: 'text',
-        maxlength: 100,
-        placeholder: 'Ej. Backend',
-        required: true
-    });
+  const error = el('p', { id: 'workshop-error', class: 'form-error', role: 'alert' });
+  const submit = el('button', { type: 'submit', class: 'btn btn-primary' }, isEditing ? 'Guardar cambios' : 'Publicar taller');
+  const idleLabel = submit.textContent;
 
-    const dateTime = el('input', {
-        id: 'workshop-date',
-        name: 'scheduledAt',
-        type: 'datetime-local',
-        required: true
-    });
+  const form = el('form', { class: 'form', 'data-state': 'idle', novalidate: true, 'aria-describedby': 'workshop-error' },
+    field('Título del taller', title),
+    field('Descripción', description),
+    el('div', { class: 'form-grid' },
+      field('Mentor', mentor),
+      field('Categoría o tecnología', category),
+      field('Fecha y hora', dateTime),
+      field('Capacidad máxima', maxCapacity)),
+    error,
+    el('div', { class: 'form-actions' },
+      submit,
+      el('a', { class: 'btn btn-secondary', href: LIST }, 'Cancelar')));
 
-    const maxCapacity = el('input', {
-        id: 'workshop-capacity',
-        name: 'maxCapacity',
-        type: 'number',
-        placeholder: 'Ej. 30',
-        min: 1,
-        max: 2147483647,
-        step: 1,
-        required: true
-    });
+  // Estado del taller (solo al editar).
+  const statusContainer = el('div', {}, statusBadge(currentWorkshop?.status ?? 'PROGRAMADO'));
+  const statusSelect = el('select', { id: 'workshop-status', name: 'status' },
+    options(Object.entries(STATUS_LABELS), currentWorkshop?.status ?? 'PROGRAMADO'));
+  const statusError = el('p', { class: 'form-error', role: 'alert' });
+  const statusSubmit = el('button', { type: 'button', class: 'btn btn-secondary', disabled: true }, 'Actualizar estado');
 
-    const formTitle = el('h2', {
-        class: 'workshop-form-title'
-    }, 'Crear taller');
+  function syncStatusControls() {
+    const busy = changingStatus || form.dataset.state === 'loading';
+    statusSelect.disabled = busy;
+    statusSubmit.disabled = busy || statusSelect.value === currentWorkshop?.status;
+    statusSubmit.textContent = changingStatus ? 'Actualizando…' : 'Actualizar estado';
+  }
 
-    const formDescription = el('p', {
-        class: 'workshop-form-description'
-    }, 'Completa la información para publicar un nuevo taller.');
+  function setState(state, message = '') {
+    form.dataset.state = state;
+    error.textContent = message;
+    const busy = state === 'loading' || changingStatus;
+    submit.disabled = busy;
+    for (const control of controls) control.disabled = busy;
+    submit.textContent = state === 'loading' ? (isEditing ? 'Guardando…' : 'Publicando…') : idleLabel;
+    syncStatusControls();
+  }
 
-    const statusTitle = el('h3', {}, 'Estado inicial');
+  function fail(message, control) {
+    setState('error', message);
+    control?.focus();
+  }
 
-    const statusContainer = el('div', {},
-        statusBadge('PROGRAMADO')
-    );
+  async function updateStatus() {
+    if (!isEditing || changingStatus || form.dataset.state === 'loading') return;
+    const newStatus = statusSelect.value;
+    if (!Object.hasOwn(STATUS_LABELS, newStatus) || newStatus === currentWorkshop.status) return;
 
-    const statusDescription = el('p', {},
-        'El taller se publicará como programado y podrá recibir inscripciones según los cupos disponibles.'
-    );
+    const previousState = form.dataset.state;
+    const previousError = error.textContent;
+    changingStatus = true;
+    statusError.textContent = '';
+    setState(previousState, previousError);
 
-    const statusSelect = el('select', {
-        id: 'workshop-status',
-        name: 'status'
-    },
-        options(
-            Object.entries(STATUS_LABELS),
-            'PROGRAMADO'
-        )
-    );
+    try {
+      if (newStatus === 'FINALIZADO' || newStatus === 'CANCELADO') {
+        const confirmed = await confirmDialog(
+          `¿Deseas cambiar el estado del taller a ${STATUS_LABELS[newStatus]}? Las inscripciones quedarán cerradas.`,
+          'Cambiar estado');
+        if (!confirmed) return;
+      }
+      const fresh = await request('PATCH', `/api/workshops/${encodeURIComponent(id)}/status`, { status: newStatus });
+      currentWorkshop = { ...currentWorkshop, ...fresh, status: newStatus };
+      statusContainer.replaceChildren(statusBadge(newStatus));
+      ctx.notify(`Estado actualizado a ${STATUS_LABELS[newStatus]}.`);
+    } catch (err) {
+      statusError.textContent = err.message;
+    } finally {
+      changingStatus = false;
+      setState(previousState, previousError);
+      statusSelect.focus(); // el botón queda deshabilitado y perdería el foco
+    }
+  }
 
-    const statusError = el('p', {
-        class: 'workshop-status-error',
-        role: 'alert'
-    });
+  statusSelect.addEventListener('change', () => {
+    statusError.textContent = '';
+    syncStatusControls();
+  });
+  statusSubmit.addEventListener('click', updateStatus);
 
-    const statusSubmit = el('button', {
-        type: 'button',
-        class: 'btn btn-primary workshop-status-submit',
-        disabled: true
-    }, 'Actualizar estado');
+  form.addEventListener('input', () => {
+    if (form.dataset.state === 'error') setState('idle');
+  });
 
-    const statusActions = el('div', {
-        class: 'workshop-status-actions',
-        hidden: true
-    },
-        field('Nuevo estado', statusSelect),
-        statusError,
-        statusSubmit
-    );
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (form.dataset.state === 'loading' || changingStatus) return;
 
-    const error = el('p', {
-        class: 'workshop-form-error',
-        role: 'alert'
-    });
+    const data = {
+      title: title.value.trim(),
+      description: description.value.trim(),
+      mentorName: mentor.value.trim(),
+      category: category.value.trim(),
+      scheduledAt: dateTime.value,
+      maxCapacity: Number(maxCapacity.value),
+    };
 
-    const submit = el('button', {
-        type: 'submit',
-        class: 'btn btn-primary workshop-submit'
-    },
-        el('span', {}, 'Publicar taller'),
-        el('span', { 'aria-hidden': 'true' }, '→')
-    );
+    const blank = [[title, data.title], [description, data.description], [mentor, data.mentorName], [category, data.category]]
+      .find(([, value]) => !value);
+    if (blank) return fail('Completa todos los campos.', blank[0]);
 
-    const cancelEdit = el('button', {
-        type: 'button',
-        class: 'btn btn-secondary workshop-cancel',
-        hidden: true
-    }, 'Cancelar edición');
+    const selectedDate = new Date(data.scheduledAt);
+    if (Number.isNaN(selectedDate.getTime())) return fail('Selecciona una fecha y hora.', dateTime);
+    // @Future solo está en WorkshopRequest: al editar, un taller ya iniciado conserva su fecha.
+    if (!isEditing && selectedDate.getTime() <= Date.now()) return fail('Selecciona una fecha y hora futura.', dateTime);
 
-    const form = el('form', {
-        class: 'workshop-form',
-        'data-state': 'idle'
-    },
-        field('Título del taller', title),
-        field('Descripción', description),
-
-        el('div', { class: 'workshop-form-grid' },
-            field('Mentor', mentor),
-            field('Categoría o tecnología', category),
-            field('Fecha y hora', dateTime),
-            field('Capacidad máxima', maxCapacity)
-        ),
-
-        error,
-        submit,
-        cancelEdit
-    );
-
-    const controls = [
-        title,
-        description,
-        mentor,
-        category,
-        dateTime,
-        maxCapacity
-    ];
-
-    function syncStatusControls() {
-        const busy =
-            loadingWorkshop ||
-            changingStatus ||
-            form.dataset.state === 'loading';
-
-        statusSelect.disabled =
-            busy || editingId === null;
-
-        statusSubmit.disabled =
-            busy ||
-            editingId === null ||
-            !statusSelect.value ||
-            statusSelect.value === currentWorkshop?.status;
-
-        statusSubmit.textContent =
-            changingStatus
-                ? 'Actualizando…'
-                : 'Actualizar estado';
+    if (!Number.isInteger(data.maxCapacity) || data.maxCapacity <= 0 || data.maxCapacity > MAX_INT) {
+      return fail('Ingresa una capacidad válida: un número entero mayor que cero.', maxCapacity);
+    }
+    if (data.maxCapacity < occupied) {
+      return fail(`La capacidad no puede ser menor que los ${occupied} cupos ya ocupados.`, maxCapacity);
     }
 
-    function setState(state, message = '') {
-        form.dataset.state = state;
-        error.textContent = message;
-
-        const busy =
-            state === 'loading' ||
-            loadingWorkshop ||
-            changingStatus;
-
-        submit.disabled = busy;
-        cancelEdit.disabled = busy;
-        workshopSelect.disabled = busy || loadingList;
-
-        controls.forEach(control => {
-            control.disabled = busy;
-        });
-
-        submit.firstElementChild.textContent =
-            state === 'loading'
-                ? editingId !== null
-                    ? 'Guardando…'
-                    : 'Publicando…'
-                : editingId !== null
-                    ? 'Guardar cambios'
-                    : 'Publicar taller';
-
-        syncStatusControls();
+    setState('loading');
+    try {
+      if (isEditing) await request('PUT', `/api/workshops/${encodeURIComponent(id)}`, data);
+      else await request('POST', '/api/workshops', data);
+      ctx.notify(isEditing ? 'Taller actualizado correctamente.' : 'Taller publicado correctamente.');
+      location.hash = LIST; // el listado muestra el resultado
+    } catch (err) {
+      setState('error', err.message);
+      error.focus();
     }
-
-    async function loadWorkshops() {
-        loadingList = true;
-        workshopSelect.disabled = true;
-        selectionError.textContent = '';
-
-        try {
-            const workshops = await request(
-                'GET',
-                '/api/workshops'
-            );
-
-            workshopSelect.replaceChildren(
-                el('option', { value: '' }, 'Crear nuevo taller'),
-
-                ...(workshops ?? []).map(workshop =>
-                    el('option', {
-                        value: workshop.id
-                    }, workshop.title)
-                )
-            );
-
-            workshopSelect.value = editingId ?? '';
-        } catch (err) {
-            workshopSelect.replaceChildren(
-                el('option', { value: '' }, 'Crear nuevo taller')
-            );
-
-            selectionError.textContent = err.message;
-        } finally {
-            loadingList = false;
-
-            workshopSelect.disabled =
-                loadingWorkshop ||
-                changingStatus ||
-                form.dataset.state === 'loading';
-        }
-    }
-
-    function resetForm() {
-        editingId = null;
-        currentWorkshop = null;
-
-        form.reset();
-
-        workshopSelect.value = '';
-
-        formTitle.textContent = 'Crear taller';
-
-        formDescription.textContent =
-            'Completa la información para publicar un nuevo taller.';
-
-        statusTitle.textContent = 'Estado inicial';
-
-        statusContainer.replaceChildren(
-            statusBadge('PROGRAMADO')
-        );
-
-        statusDescription.textContent =
-            'El taller se publicará como programado y podrá recibir inscripciones según los cupos disponibles.';
-
-        statusSelect.value = 'PROGRAMADO';
-        statusActions.hidden = true;
-        statusError.textContent = '';
-
-        cancelEdit.hidden = true;
-
-        setState('idle');
-    }
-
-    async function loadWorkshop(id) {
-        loadingWorkshop = true;
-        selectionError.textContent = '';
-        statusError.textContent = '';
-
-        setState('idle');
-
-        try {
-            const workshop = await request(
-                'GET',
-                `/api/workshops/${encodeURIComponent(id)}`
-            );
-
-            editingId = id;
-            currentWorkshop = workshop;
-
-            title.value = workshop.title ?? '';
-            description.value = workshop.description ?? '';
-            mentor.value = workshop.mentorName ?? '';
-            category.value = workshop.category ?? '';
-
-            dateTime.value = String(
-                workshop.scheduledAt ?? ''
-            ).slice(0, 16);
-
-            maxCapacity.value = workshop.maxCapacity ?? '';
-
-            formTitle.textContent = 'Editar taller';
-
-            formDescription.textContent =
-                'Modifica la información del taller seleccionado.';
-
-            statusTitle.textContent = 'Estado actual';
-
-            statusContainer.replaceChildren(
-                statusBadge(workshop.status)
-            );
-
-            statusDescription.textContent =
-                'Puedes actualizar el estado del taller independientemente de su información.';
-
-            statusSelect.value = workshop.status;
-            statusActions.hidden = false;
-
-            cancelEdit.hidden = false;
-        } catch (err) {
-            resetForm();
-
-            selectionError.textContent = err.message;
-        } finally {
-            loadingWorkshop = false;
-            setState('idle');
-        }
-    }
-
-    async function updateStatus() {
-        if (
-            editingId === null ||
-            loadingWorkshop ||
-            changingStatus ||
-            form.dataset.state === 'loading'
-        ) return;
-
-        const newStatus = statusSelect.value;
-
-        if (
-            !Object.hasOwn(STATUS_LABELS, newStatus) ||
-            newStatus === currentWorkshop?.status
-        ) return;
-
-        const id = editingId;
-        const previousState = form.dataset.state;
-        const previousError = error.textContent;
-
-        changingStatus = true;
-        statusError.textContent = '';
-
-        setState(previousState, previousError);
-
-        try {
-            if (
-                newStatus === 'FINALIZADO' ||
-                newStatus === 'CANCELADO'
-            ) {
-                const confirmed = await confirmDialog(
-                    `¿Deseas cambiar el estado del taller a ${STATUS_LABELS[newStatus]}? Las inscripciones quedarán cerradas.`,
-                    'Cambiar estado'
-                );
-
-                if (!confirmed) return;
-            }
-
-            await request(
-                'PATCH',
-                `/api/workshops/${encodeURIComponent(id)}/status`,
-                {
-                    status: newStatus
-                }
-            );
-
-            currentWorkshop = {
-                ...currentWorkshop,
-                status: newStatus
-            };
-
-            statusContainer.replaceChildren(
-                statusBadge(newStatus)
-            );
-
-            statusSelect.value = newStatus;
-
-            ctx.notify('Estado actualizado correctamente.');
-        } catch (err) {
-            statusError.textContent = err.message;
-        } finally {
-            changingStatus = false;
-            setState(previousState, previousError);
-        }
-    }
-
-    workshopSelect.addEventListener('change', async () => {
-        if (!workshopSelect.value) {
-            resetForm();
-            return;
-        }
-
-        await loadWorkshop(workshopSelect.value);
-    });
-
-    statusSelect.addEventListener('change', () => {
-        statusError.textContent = '';
-        syncStatusControls();
-    });
-
-    statusSubmit.addEventListener('click', updateStatus);
-
-    cancelEdit.addEventListener('click', () => {
-        resetForm();
-        title.focus();
-    });
-
-    form.addEventListener('input', () => {
-        if (form.dataset.state === 'error') {
-            setState('idle');
-        }
-    });
-
-    form.addEventListener('submit', async event => {
-        event.preventDefault();
-
-        if (
-            form.dataset.state === 'loading' ||
-            loadingWorkshop ||
-            changingStatus
-        ) return;
-
-        const isEditing = editingId !== null;
-
-        const data = {
-            title: title.value.trim(),
-            description: description.value.trim(),
-            mentorName: mentor.value.trim(),
-            category: category.value.trim(),
-            scheduledAt: dateTime.value,
-            maxCapacity: Number(maxCapacity.value)
-        };
-
-        if (
-            !data.title ||
-            !data.description ||
-            !data.mentorName ||
-            !data.category
-        ) {
-            setState('error', 'Completa todos los campos.');
-            return;
-        }
-
-        const selectedDate = new Date(data.scheduledAt);
-
-        if (
-            Number.isNaN(selectedDate.getTime()) ||
-            selectedDate.getTime() <= Date.now()
-        ) {
-            setState('error', 'Selecciona una fecha y hora futura.');
-            dateTime.focus();
-            return;
-        }
-
-        if (
-            !Number.isInteger(data.maxCapacity) ||
-            data.maxCapacity <= 0 ||
-            data.maxCapacity > 2147483647
-        ) {
-            setState('error', 'Ingresa una capacidad válida.');
-            maxCapacity.focus();
-            return;
-        }
-
-        setState('loading');
-
-        try {
-            if (isEditing) {
-                await request(
-                    'PUT',
-                    `/api/workshops/${encodeURIComponent(editingId)}`,
-                    data
-                );
-            } else {
-                await request(
-                    'POST',
-                    '/api/workshops',
-                    data
-                );
-            }
-
-            resetForm();
-
-            ctx.notify(
-                isEditing
-                    ? 'Taller actualizado correctamente.'
-                    : 'Taller publicado correctamente.'
-            );
-
-            await loadWorkshops();
-
-            title.focus();
-        } catch (err) {
-            setState('error', err.message);
-        }
-    });
-
-    loadWorkshops();
-
-    return el('section', {
-        class: 'view admin-workshops'
-    },
-        pageHead(
-            'Administración de talleres',
-            'Crea y administra experiencias de aprendizaje.'
-        ),
-
-        el('div', { class: 'workshop-selector' },
-
-            field(
-                'Seleccionar taller',
-                workshopSelect
-            ),
-
-            el('p', { class: 'workshop-selector-description' },
-                'Selecciona un taller existente para administrarlo o crea uno nuevo.'
-            ),
-
-            selectionError
-        ),
-
-        el('div', { class: 'workshop-admin-layout' },
-
-            el('section', { class: 'workshop-form-panel' },
-
-                el('p', { class: 'workshop-eyebrow' },
-                    'ADMINISTRACIÓN / TALLERES'
-                ),
-
-                formTitle,
-
-                formDescription,
-
-                form
-            ),
-
-            el('aside', { class: 'workshop-info-panel' },
-
-                el('p', { class: 'workshop-info-label' },
-                    'CAMPUSTECH / APRENDIZAJE'
-                ),
-
-                el('h2', { class: 'workshop-info-title' },
-                    'Comparte conocimiento.'
-                ),
-
-                el('p', { class: 'workshop-info-description' },
-                    'Crea espacios de aprendizaje donde los participantes puedan desarrollar nuevas habilidades.'
-                ),
-
-                el('div', { class: 'workshop-info-card' },
-
-                    el('span', { class: 'workshop-info-number' },
-                        '01'
-                    ),
-
-                    statusTitle,
-
-                    statusContainer,
-
-                    statusDescription,
-
-                    statusActions
-                ),
-
-                el('div', { class: 'workshop-info-card' },
-
-                    el('span', { class: 'workshop-info-number' },
-                        '02'
-                    ),
-
-                    el('h3', {}, 'Capacidad'),
-
-                    el('p', {},
-                        'Define la cantidad máxima de participantes que podrán inscribirse.'
-                    )
-                )
-            )
-        )
-    );
+  });
+  error.tabIndex = -1;
+  syncStatusControls();
+
+  return el('section', { class: 'view admin-workshops' },
+    el('a', { class: 'back', href: LIST }, '← Administrar talleres'),
+    pageHead(isEditing ? 'Editar taller' : 'Crear taller', isEditing
+      ? 'Modifica la información del taller. El estado se actualiza aparte.'
+      : 'Completa la información para publicar un nuevo taller.'),
+    el('div', { class: 'admin-layout' },
+      el('div', { class: 'card' }, form),
+      el('aside', { class: 'admin-side', 'aria-label': 'Estado y cupos' },
+        el('section', { class: 'card info-card' },
+          el('h2', {}, isEditing ? 'Estado actual' : 'Estado inicial'),
+          statusContainer,
+          el('p', {}, isEditing
+            ? 'Puedes actualizar el estado del taller independientemente de su información.'
+            : 'El taller se publicará como programado y podrá recibir inscripciones según los cupos disponibles.'),
+          isEditing && el('div', { class: 'status-actions' },
+            field('Nuevo estado', statusSelect),
+            statusError,
+            statusSubmit)),
+        el('section', { class: 'card info-card' },
+          el('h2', {}, 'Capacidad'),
+          isEditing
+            ? [
+                el('p', { class: 'seats' }, `${occupied} de ${seatInfo(currentWorkshop).total} cupos ocupados`),
+                el('p', {}, 'La capacidad máxima no puede quedar por debajo de los cupos ya ocupados.'),
+                el('a', { class: 'btn btn-secondary btn-sm', href: `#/talleres/${encodeURIComponent(id)}` }, 'Ver inscritos'),
+              ]
+            : el('p', {}, 'Define la cantidad máxima de participantes que podrán inscribirse.')))));
 }

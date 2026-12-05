@@ -18,7 +18,7 @@ export async function workshopView(ctx, id) {
   }
   let enrolled = (mine ?? []).some((e) => e.workshop?.id === w.id);
 
-  const panel = el('aside', { class: 'panel', 'aria-label': 'Fecha, cupos e inscripción' });
+  const panel = el('aside', { class: 'panel', 'aria-label': ctx.admin ? 'Fecha y cupos' : 'Fecha, cupos e inscripción' });
 
   // Inscribirse o cancelar repinta solo el panel; el foco pasa al elemento que explica el nuevo estado.
   function paint(focus) {
@@ -26,7 +26,10 @@ export async function workshopView(ctx, id) {
       dateBlock(w.scheduledAt, { large: true }),
       el('dl', {},
         el('dt', {}, 'Cupos'), el('dd', {}, seatsMeter(w))),
-      ...(ctx.admin ? [] : [userActions()]));
+      ctx.admin
+        ? el('div', { class: 'actions' },
+            el('a', { class: 'btn btn-secondary', href: `#/admin/talleres/${encodeURIComponent(w.id)}` }, 'Editar taller'))
+        : userActions());
     if (focus) panel.querySelector(focus)?.focus();
   }
 
@@ -51,7 +54,7 @@ export async function workshopView(ctx, id) {
     if (reason) {
       return el('div', { class: 'actions' },
         el('p', { class: 'note', tabindex: '-1' }, reason),
-        el('a', { class: 'btn btn-on-ink', href: '#/catalogo' }, 'Ver otros talleres'));
+        el('a', { class: 'btn btn-secondary', href: '#/catalogo' }, 'Ver otros talleres'));
     }
     const button = el('button', {
       type: 'button',
