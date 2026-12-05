@@ -25,6 +25,8 @@
 
 /* Cabecera */
 .login-head { padding: 1.125rem 1.25rem; }
+.login-head .brand { font-size: 1.75rem; }
+.login-head .brand-logo { height: 2.5rem; }
 .login-lead { display: none; }
 
 /* Zona de acceso */
