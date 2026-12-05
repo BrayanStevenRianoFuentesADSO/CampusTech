@@ -197,7 +197,7 @@ por el desarrollador.
 Las credenciales privadas se excluyen de esta documentación
 por motivos de seguridad.
 
-## 4 de diciembre de 2026 — Gestión de talleres (Requerimiento 2.2)
+## 3 de diciembre de 2026 — Gestión de talleres (Requerimiento 2.2)
 
 ### Asistencia solicitada
 
@@ -410,3 +410,137 @@ Las pruebas de regresión fueron ejecutadas localmente y confirmadas por el desa
 - Rama de respaldo: backup/luisabreo-workshops.
 - Rama de integración: integration/auth-workshops.
 - Commit de integración: pendiente de registrar.
+- Mensaje: merge: se une la parte de juan david con la de luis.
+
+## 4 de diciembre de 2026 — Gestión de inscripciones y cupos (Requerimiento 2.3)
+
+### Asistencia solicitada
+
+- Entidad Enrollment y sus relaciones con User y Workshop.
+- Implementación de restricciones de unicidad y consultas derivadas de Spring Data JPA.
+- Diseño de DTOs para el historial de inscripciones y el listado de asistentes.
+- Comprensión del bloqueo pesimista, el aislamiento READ_COMMITTED y las transacciones.
+- Configuración de permisos mediante Spring Security y JWT.
+- Preparación de pruebas funcionales, negativas, de concurrencia y de integración.
+- Configuración de una base de datos aislada para pruebas con JUnit y MySQL.
+- Implementación y revisión de una prueba de fallo controlado de persistencia.
+
+### Archivos intervenidos
+
+- Workshop.java
+- WorkshopRepository.java
+- WorkshopService.java
+- Enrollment.java
+- EnrollmentRepository.java
+- EnrollmentResponse.java
+- EnrollmentAttendeeResponse.java
+- EnrollmentService.java
+- EnrollmentController.java
+- SecurityConfig.java
+- src/test/java/com/Campusland/campusTech_hub/service/EnrollmentServiceIntegrationTest.java
+- src/test/resources/application-test.properties
+- AI_USAGE.md
+
+### Archivos revisados y reutilizados
+
+- User.java
+- Role.java
+- UserRepository.java
+- WorkshopResponse.java
+- BusinessRuleException.java
+- ResourceNotFoundException.java
+- ApiExceptionHandler.java
+- OpenApiConfig.java
+- application.properties
+- build.gradle
+
+### Reglas de negocio implementadas
+
+- Solo se permiten nuevas inscripciones en talleres existentes con estado PROGRAMADO y cupos disponibles.
+- Un usuario no puede inscribirse dos veces en el mismo taller. Se aplica una validación de negocio y una restricción única sobre user_id y workshop_id.
+- Cada inscripción registra su fecha de creación.
+- La inscripción y la actualización del contador de cupos se gestionan dentro de una misma transacción.
+- Cada usuario consulta exclusivamente sus propias inscripciones y solo puede cancelar las suyas.
+- La cancelación se permite únicamente cuando el taller está PROGRAMADO y libera un cupo.
+- Se impide superar la capacidad máxima o reducir el contador por debajo de cero.
+- El rol USER puede inscribirse, consultar sus inscripciones y cancelar su participación.
+- El rol ADMIN puede consultar el listado de asistentes por taller, sin exponer contraseñas ni hashes.
+
+### Endpoints implementados
+
+| Método | Endpoint | Rol | Respuesta exitosa |
+| --- | --- | --- | --- |
+| POST | /api/workshops/{workshopId}/enroll | USER | 201 Created |
+| GET | /api/enrollments/my | USER | 200 OK |
+| DELETE | /api/workshops/{workshopId}/enroll | USER | 204 No Content |
+| GET | /api/workshops/{workshopId}/enrollments | ADMIN | 200 OK |
+
+### Decisiones técnicas y soluciones aplicadas
+
+- Se incorporaron los métodos canAcceptEnrollments(), occupySlot() y releaseSlot() en Workshop para centralizar las reglas de disponibilidad.
+- Se utilizó PESSIMISTIC_WRITE en findByIdForUpdate() para serializar operaciones que modifican los cupos de un mismo taller, incluyendo cambios administrativos de capacidad y estado.
+- Se utilizó READ_COMMITTED en las operaciones de inscripción y cancelación para evitar lecturas de una instantánea anterior a la adquisición del bloqueo en MySQL.
+- Se reutilizó el mecanismo Dirty Checking de Hibernate y el manejo global de excepciones existente.
+- Se obtuvo la identidad del participante a partir de Authentication.getName(), sin aceptar un identificador de usuario proporcionado por el cliente.
+- Se eligió la eliminación física de la inscripción al cancelar. El historial conserva las inscripciones existentes, incluso de talleres finalizados, pero no las canceladas por el participante. Si se requiere auditoría histórica de cancelaciones, deberá ampliarse el modelo.
+- Se detectó una diferencia entre los cupos ocupados simulados durante las pruebas del punto 2.2 y las inscripciones reales. Se corrigió el contador del taller de prueba antes de continuar.
+
+### Validaciones técnicas realizadas
+
+Las pruebas manuales fueron guiadas mediante Postman y Swagger y su avance fue confirmado por el desarrollador. Los resultados individuales de todas las solicitudes no se conservaron en este registro.
+
+- Inscripción exitosa, rechazo de duplicados y consulta de inscripciones propias.
+- Cancelación y liberación de cupos, rechazo de cancelaciones inexistentes o de otros usuarios.
+- Rechazo de inscripciones sin cupos y de inscripciones o cancelaciones en estados no permitidos.
+- Consulta de asistentes por el administrador y verificación de permisos por rol.
+- Casos de respuestas HTTP 401, 403, 404 y 409.
+- Pruebas guiadas de concurrencia mediante solicitudes simultáneas en PowerShell: competencia por el último cupo, inscripciones duplicadas y cancelaciones simultáneas. No se adjuntaron los resultados individuales de estas ejecuciones.
+- Consultas SQL de consistencia entre occupied_slots y el número de inscripciones almacenadas.
+
+### Pruebas de integración y fallo controlado
+
+Se creó EnrollmentServiceIntegrationTest.java con @SpringBootTest y @ActiveProfiles("test"), utilizando la base de datos independiente campus_tech_test. La clase fija explícitamente la URL de pruebas y ddl-auto=update para evitar utilizar la base de desarrollo y conservar el esquema de pruebas.
+
+- shouldLoadTestContext(): verifica la inyección del servicio y el catálogo de la conexión JDBC.
+- shouldRollbackWhenEnrollmentFails(): crea un usuario y un taller temporales, instala un trigger BEFORE INSERT sobre enrollments y ejecuta el servicio real de inscripción. El trigger genera intencionalmente SQLSTATE 45000 con el mensaje Fallo controlado de inscripcion.
+- Se verifica que, después del fallo, el taller conserve cero cupos ocupados y cinco disponibles y no exista una inscripción para el usuario.
+- Se elimina el trigger y los registros temporales mediante un bloque finally.
+
+Comando ejecutado:
+
+```powershell
+.\gradlew.bat test --tests "*EnrollmentServiceIntegrationTest" --info
+```
+
+Resultado registrado el 4 de diciembre de 2026:
+
+- Java 21 y perfil test activos.
+- Conexión JDBC a campus_tech_test confirmada.
+- Consulta de bloqueo del taller e intento de INSERT registrados por Hibernate.
+- Error esperado de MySQL: código 1644, SQLSTATE 45000.
+- BUILD SUCCESSFUL in 23s.
+- Limpieza del trigger, usuario y taller temporales comprobada mediante consultas SQL y capturas de pantalla.
+
+La prueba demuestra que un INSERT fallido no deja cambios persistidos en los cupos ni en las inscripciones. El registro no muestra un UPDATE del taller ejecutado antes del fallo, por lo que no demuestra la reversión de un UPDATE previamente enviado a MySQL.
+
+Para reproducirla se requiere MySQL activo, la base campus_tech_test, las variables de entorno necesarias y permisos para crear y eliminar triggers. Se recomienda utilizar una instancia de pruebas aislada, sin ejecuciones concurrentes sobre el mismo esquema durante el uso del trigger. No se modificó la lógica de producción para introducir el fallo.
+
+### Prompts reconstruidos a partir de los temas trabajados
+
+- ¿Cómo podemos diseñar Enrollment y relacionar usuarios con talleres evitando inscripciones duplicadas?
+- ¿Cómo podemos actualizar los cupos de forma atómica y evitar sobrecupos cuando dos usuarios se inscriben simultáneamente?
+- Ayúdame a gestionar la inscripción, el historial personal, la cancelación y el listado de asistentes.
+- Revisa los permisos de SecurityConfig y documenta los endpoints necesarios para su comprension
+- Guíame en las pruebas funcionales y negativas mediante Postman y Swagger.
+- ¿Cómo podemos probar solicitudes simultáneas y verificar la consistencia de los cupos?
+- Ayúdame a configurar una base de datos independiente y una prueba de integración para comprobar el comportamiento ante un fallo de persistencia.
+
+### Resultados obtenidos
+
+Se implementaron los cuatro endpoints del requerimiento 2.3, reutilizando la autenticación, el manejo de excepciones y la configuración OpenAPI integrados anteriormente. La IA proporcionó explicaciones, propuestas de código, comandos y estrategias de prueba; el desarrollador incorporó los cambios, ejecutó las pruebas localmente y compartió los resultados de la prueba de integración para su revisión.
+
+### Evidencia de control de versiones
+
+- Rama: feat/luisabreo-workshops.
+- Commit del requerimiento 2.3: pendiente de registrar.
+- Mensaje de commit propuesto: feat(enrollments): implementar inscripciones, cupos y pruebas de integracion.
