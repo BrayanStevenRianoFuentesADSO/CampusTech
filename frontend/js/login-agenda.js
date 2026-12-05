@@ -1,150 +1,160 @@
-// Agenda semanal decorativa del login. Días, fechas y línea de "ahora" son reales;
-// los bloques son un patrón fijo, no datos del servidor.
+// Órbita semanal del login: la semana (lunes a domingo) es un arco y el casco de Campuslands
+// marca el momento actual. Todo lo que se dibuja es real (fechas, hora, número de semana);
+// no hay talleres ni datos inventados.
 
-const START = 8;
-const END = 18;
-const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
-
-// d: día (0 = lunes), s: hora de inicio, h: duración en horas. Sin label = mentoría (bloque de contorno).
-const BLOCKS = [
-  { d: 0, s: 9, h: 3, label: 'Spring Boot' },
-  { d: 0, s: 15, h: 1 },
-  { d: 1, s: 10, h: 4, label: 'Bases de Datos' },
-  { d: 1, s: 16, h: 1.5 },
-  { d: 2, s: 8, h: 1 },
-  { d: 2, s: 10, h: 3, label: 'Frontend' },
-  { d: 2, s: 14, h: 3, label: 'Spring Boot' },
-  { d: 3, s: 9, h: 3, label: 'Frontend' },
-  { d: 3, s: 13, h: 1 },
-  { d: 3, s: 14, h: 4, label: 'Bases de Datos' },
-  { d: 4, s: 9, h: 1 },
-  { d: 4, s: 11, h: 3, label: 'Spring Boot' },
-  { d: 4, s: 15, h: 1 },
-];
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const DAY_MS = 864e5;
+const WIDE = '(min-width: 1240px)'; // mismo corte que login.css
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 /**
- * Lógica de fechas, pura. Devuelve los cinco días (lunes a viernes) de la semana de `now`,
- * el índice de hoy (-1 en fin de semana) y la posición 0–1 de la línea de "ahora"
- * (null si es fin de semana o la hora queda fuera de la franja visible).
+ * Lógica de fechas, pura. Devuelve los siete días de la semana de `now` (lunes primero),
+ * el índice de hoy, el avance 0–1 de la semana y el número de semana ISO.
  */
-export function weekState(now, startHour = START, endHour = END) {
-  const weekday = now.getDay(); // 0 = domingo
-  const days = Array.from({ length: 5 }, (_, i) =>
-    new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((weekday + 6) % 7) + i));
-  const todayIndex = weekday >= 1 && weekday <= 5 ? weekday - 1 : -1;
-  const hour = now.getHours() + now.getMinutes() / 60;
-  const nowPos = todayIndex >= 0 && hour >= startHour && hour < endHour
-    ? (hour - startHour) / (endHour - startHour)
-    : null;
-  return { days, todayIndex, nowPos };
+export function weekOrbit(now) {
+  const todayIndex = (now.getDay() + 6) % 7;
+  const days = Array.from({ length: 7 }, (_, i) =>
+    new Date(now.getFullYear(), now.getMonth(), now.getDate() - todayIndex + i));
+  // Con horas locales (no milisegundos) el cambio de horario no desplaza el casco.
+  const progress = (todayIndex + (now.getHours() + now.getMinutes() / 60) / 24) / 7;
+  // ISO 8601: la semana pertenece al año de su jueves; la semana 1 contiene el 4 de enero.
+  const thursday = days[3];
+  const jan4 = new Date(thursday.getFullYear(), 0, 4);
+  const week = 1 + Math.round(((thursday - jan4) / DAY_MS - 3 + ((jan4.getDay() + 6) % 7)) / 7);
+  return { days, todayIndex, progress, week };
 }
 
-// 9.5 → "09:30"
-const hhmm = (hour) => `${String(Math.floor(hour)).padStart(2, '0')}:${hour % 1 ? '30' : '00'}`;
-
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
+function svg(tag, attrs = {}, text) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
   if (text != null) node.textContent = text;
   return node;
 }
 
-export function startAgenda(root) {
-  const weekdayFmt = new Intl.DateTimeFormat('es', { weekday: 'short' });
-  const dayFmt = new Intl.DateTimeFormat('es', { day: 'numeric' });
-  const timeFmt = new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit', hour12: false });
-  const span = END - START;
-  let days = [];
-  let nowLine;
-  let nowTime;
-  let monday = 0;
-
-  // La posición viaja en --now / --today: el CSS decide el eje (vertical en escritorio, horizontal en móvil).
-  function mark(state, now) {
-    days.forEach((node, i) => node.classList.toggle('is-today', i === state.todayIndex));
-    nowLine.hidden = state.nowPos == null;
-    if (state.nowPos == null) return;
-    nowLine.style.setProperty('--today', state.todayIndex);
-    nowLine.style.setProperty('--now', state.nowPos.toFixed(4));
-    nowTime.textContent = timeFmt.format(now);
+// Geometría en píxeles reales del contenedor: el texto no se escala con el dibujo.
+function layoutFor(root, wide) {
+  const w = root.clientWidth;
+  if (wide) {
+    // Disco grande que se sale por la derecha y por abajo; la semana baja por su borde izquierdo.
+    const k = w / 900;
+    return { wide, w, h: w, cx: 640 * k, cy: 500 * k, r: 470 * k, from: 244, to: 126 };
   }
+  // Franja: el disco asoma desde abajo y la semana corre de izquierda a derecha.
+  // El radio sale de una flecha fija de 30 px: la curva se ve igual en 320 px que en 1200 px.
+  const chord = Math.max(100, w / 2 - 28);
+  const r = (chord * chord + 900) / 60;
+  const half = Math.asin(chord / r) * 180 / Math.PI;
+  return { wide, w, h: 150, cx: w / 2, cy: 62 + r, r, from: 270 - half, to: 270 + half };
+}
+
+export function startOrbit(root) {
+  const weekdayFmt = new Intl.DateTimeFormat('es', { weekday: 'short' });
+  const rangeFmt = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' });
+  const timeFmt = new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit', hour12: false });
+  const fullFmt = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long' });
+  const media = matchMedia(WIDE);
+  const short = (fmt, date) => fmt.format(date).replaceAll('.', '');
+  let width = 0;
 
   function build(animate) {
+    width = root.clientWidth;
+    if (!width) return;
+    const L = layoutFor(root, media.matches);
     const now = new Date();
-    const state = weekState(now);
-    monday = +state.days[0];
+    const state = weekOrbit(now);
+    const angle = (p) => L.from + (L.to - L.from) * p;
+    const at = (deg, radius = L.r) => {
+      const t = deg * Math.PI / 180;
+      return [L.cx + radius * Math.cos(t), L.cy + radius * Math.sin(t)];
+    };
+    const xy = (deg, radius) => { const [x, y] = at(deg, radius); return { x: x.toFixed(1), y: y.toFixed(1) }; };
 
-    const grid = el('div', 'agenda-grid');
-    for (let i = 0; i <= span; i++) {
-      const rule = el('div', 'agenda-rule');
-      rule.style.setProperty('--p', i / span);
-      if (i % 2 === 0) rule.append(el('span', '', hhmm(START + i))); // cada dos horas, para que respire
-      grid.append(rule);
+    const view = svg('svg', { viewBox: `0 0 ${L.w} ${L.h}`, width: L.w, height: L.h, 'aria-hidden': 'true', focusable: 'false' });
+    view.append(svg('circle', { class: 'orbit-disc', cx: L.cx, cy: L.cy, r: L.r }));
+    if (L.wide) {
+      view.append(
+        svg('circle', { class: 'orbit-ring', cx: L.cx, cy: L.cy, r: L.r * 0.66 }),
+        svg('circle', { class: 'orbit-ring', cx: L.cx, cy: L.cy, r: L.r * 0.36 }),
+      );
     }
-    nowLine = el('div', 'agenda-now');
-    nowTime = el('span', 'agenda-now-time');
-    nowLine.append(el('i', 'agenda-now-line'), el('i', 'agenda-now-today'), nowTime);
-    grid.append(nowLine);
+    view.append(svg('circle', { class: 'orbit-path', cx: L.cx, cy: L.cy, r: L.r }));
 
-    const week = el('div', 'agenda-days');
-    const tracks = [];
-    days = state.days.map((date) => {
-      const day = el('div', 'agenda-day');
-      const head = el('div', 'agenda-date');
-      head.append(el('span', 'agenda-weekday', weekdayFmt.format(date).replace('.', '')), el('span', 'agenda-daynum', dayFmt.format(date)));
-      const track = el('div', 'agenda-track');
-      tracks.push(track);
-      day.append(head, track);
-      return day;
+    // Tramo ya recorrido de la semana: del lunes a las 00:00 hasta ahora.
+    const nowDeg = angle(state.progress);
+    const [x0, y0] = at(L.from);
+    const [x1, y1] = at(nowDeg);
+    const done = svg('path', {
+      class: 'orbit-done', pathLength: 1,
+      d: `M${x0.toFixed(1)} ${y0.toFixed(1)}A${L.r} ${L.r} 0 0 ${L.to > L.from ? 1 : 0} ${x1.toFixed(1)} ${y1.toFixed(1)}`,
     });
-    week.append(...days);
+    view.append(done);
 
-    // Se encienden por hora de inicio, no por columna: se lee como una semana que se va llenando.
-    [...BLOCKS].sort((a, b) => a.s - b.s || a.d - b.d).forEach((block, i) => {
-      const node = el('div', block.label ? 'agenda-block' : 'agenda-block agenda-block--mentoring');
-      node.append(el('span', 'agenda-block-name', block.label ?? 'Mentoría'));
-      if (block.h >= 1.5) node.append(el('span', 'agenda-block-time', `${hhmm(block.s)} – ${hhmm(block.s + block.h)}`));
-      node.style.setProperty('--s', (block.s - START) / span);
-      node.style.setProperty('--h', block.h / span);
-      tracks[block.d].append(node);
-      // 13 bloques: 120 + 12 × 55 + 240 ms ≈ 1 s en total.
-      if (animate) {
-        node.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }],
-          { duration: 240, delay: 120 + i * 55, easing: EASE, fill: 'backwards' });
-      }
+    state.days.forEach((date, i) => {
+      const deg = angle((i + 0.5) / 7); // el nodo de cada día va en su mediodía
+      const kind = i === state.todayIndex ? ' is-today' : i < state.todayIndex ? ' is-past' : '';
+      const rest = i > 4 ? ' is-rest' : '';
+      const [nx, ny] = at(deg);
+      view.append(svg('circle', { class: `orbit-node${kind}${rest}`, cx: nx.toFixed(1), cy: ny.toFixed(1), r: i === state.todayIndex ? 5 : 3.5 }));
+      const label = svg('text', { class: `orbit-day${kind}${rest}`, ...xy(deg, L.r - (L.wide ? 26 : 24)), 'text-anchor': L.wide ? 'start' : 'middle' });
+      const num = svg('tspan', { class: 'orbit-daynum' }, date.getDate());
+      if (L.wide) num.setAttribute('dx', 6);
+      else { num.setAttribute('x', label.getAttribute('x')); num.setAttribute('dy', 18); }
+      label.append(svg('tspan', {}, short(weekdayFmt, date)), num);
+      view.append(label);
     });
 
-    const legend = el('div', 'agenda-legend');
-    legend.append(
-      el('span', 'agenda-key', 'Taller'),
-      el('span', 'agenda-key agenda-key--mentoring', 'Mentoría'),
-      el('span', 'agenda-key agenda-key--now', 'Ahora'),
-      el('span', 'agenda-sample', 'Muestra ilustrativa'),
+    if (L.wide) {
+      view.append(
+        svg('text', { class: 'orbit-week', x: L.cx, y: L.cy - 4, 'text-anchor': 'middle' }, `Semana ${state.week}`),
+        svg('text', { class: 'orbit-range', x: L.cx, y: L.cy + 24, 'text-anchor': 'middle' },
+          `${short(rangeFmt, state.days[0])} – ${short(rangeFmt, state.days[6])}`),
+      );
+    }
+
+    // Hora actual, por fuera del arco para no chocar con los días.
+    const time = svg('text', { class: 'orbit-now', ...xy(nowDeg, L.r + (L.wide ? 40 : 30)), 'text-anchor': L.wide ? 'end' : 'middle' },
+      `ahora ${timeFmt.format(now)}`);
+    if (!L.wide) time.setAttribute('x', Math.min(L.w - 48, Math.max(48, x1)).toFixed(1));
+    view.append(time);
+
+    // Casco: el grupo exterior gira alrededor del centro del disco y el interior lo compensa
+    // para que el casco viaje por la órbita sin inclinarse.
+    const size = L.wide ? 1.3 : 1;
+    const ship = svg('g', { class: 'orbit-ship' });
+    ship.style.transformOrigin = `${L.cx}px ${L.cy}px`;
+    const body = svg('g', { class: 'orbit-ship-body' });
+    body.style.transformOrigin = `${x1}px ${y1}px`;
+    body.append(
+      svg('circle', { cx: x1.toFixed(1), cy: y1.toFixed(1), r: 19 * size }),
+      svg('image', { href: 'assets/campuslands-casco.svg', x: (x1 - 12.5 * size).toFixed(1), y: (y1 - 10 * size).toFixed(1), width: 25 * size, height: 19.5 * size }),
     );
+    ship.append(body);
+    view.append(ship);
 
-    const body = el('div', 'agenda-body');
-    body.append(week, grid);
-    root.replaceChildren(el('p', 'agenda-title', 'Esta semana'), body, legend);
+    root.setAttribute('aria-label', `Semana ${state.week}. Hoy es ${fullFmt.format(now)}.`);
+    root.replaceChildren(view);
 
-    if (animate && state.nowPos != null) {
-      // Barrido de entrada: la línea parte de las 08:00 y se detiene en la hora real.
-      mark({ ...state, nowPos: 0 }, now);
-      nowLine.getBoundingClientRect(); // fija el punto de partida antes de la transición
-      nowLine.classList.add('is-sweeping');
-      nowLine.addEventListener('transitionend', () => nowLine.classList.remove('is-sweeping'), { once: true });
+    if (animate) {
+      // Único momento orquestado: el casco recorre la semana desde el lunes hasta ahora
+      // y el tramo recorrido se enciende detrás de él. Luego todo queda quieto.
+      const turn = L.from - nowDeg;
+      const timing = { duration: 1100, delay: 150, easing: EASE, fill: 'backwards' };
+      ship.animate([{ transform: `rotate(${turn}deg)` }, { transform: 'rotate(0deg)' }], timing);
+      body.animate([{ transform: `rotate(${-turn}deg)` }, { transform: 'rotate(0deg)' }], timing);
+      done.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], timing);
+      time.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 1050, easing: 'ease-out', fill: 'backwards' });
     }
-    mark(state, now);
   }
 
   build(!matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  // Se reprograma al cambio de minuto; si cambia la semana, se reconstruye sin animación.
+  // Al cambiar el ancho (giro, zoom, ventana) se redibuja sin animación.
+  new ResizeObserver(() => { if (root.clientWidth !== width) build(false); }).observe(root);
+
+  // Se actualiza al cambio de minuto, también sin animación.
   const untilNextMinute = () => 60000 - (Date.now() % 60000) + 50;
   setTimeout(function tick() {
-    const now = new Date();
-    const state = weekState(now);
-    if (+state.days[0] !== monday) build(false);
-    else mark(state, now);
+    build(false);
     setTimeout(tick, untilNextMinute());
   }, untilNextMinute());
 }
