@@ -1,169 +1,141 @@
-/* Login — la puerta de entrada del portal: todo sobre tinta, como la aplicación.
-   La semana es una órbita y el casco de Campuslands marca el momento actual (js/login-agenda.js).
-   Móvil primero: marca, titular, la órbita como franja y el formulario sobre el disco.
-   Desde 1240 px: formulario a la izquierda y el disco grande saliéndose por la derecha.
-   Paleta y tipografía oficiales de Campuslands; no se añaden tonos. */
+/* Login — «Carnet de camper»: el formulario es el carnet que cuelga de la cinta.
+   Sin registro público: el carnet lo entrega un administrador, y eso dice el talón.
+   Paleta y tipografía oficiales de Campuslands (tokens de styles.css). */
 
 .login-page {
-  --text: var(--brand-white);                 /* 14:1 sobre tinta */
-  --text-muted: var(--gray);                  /* 7:1 sobre tinta y sobre el disco */
-  --hairline: rgb(233 233 233 / .16);
-  --field-line: rgb(233 233 233 / .42);       /* borde de campos: 3:1 contra el fondo */
-  --field-bg: var(--ink);
-  --gutter: max(1.25rem, calc(50vw - 12.5rem)); /* marca, titular y formulario comparten columna */
-  color-scheme: dark;
-  background: var(--ink);
-  color: var(--text);
-}
-.login-page :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-
-.login {
-  position: relative; isolation: isolate;
-  display: flex; flex-direction: column;
-  min-height: 100vh; min-height: 100svh;
+  --texto-2: rgb(17 17 17 / .72);
+  --borde-campo: rgb(17 17 17 / .5);
+  min-height: 100vh; min-height: 100dvh;
   overflow-x: clip;
+  background: radial-gradient(70rem 34rem at 50% -6rem, rgb(94 57 218 / .28), transparent 70%) var(--ink);
+  color: var(--ink);
+}
+.login-page :focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+
+/* Cinta + gancho + carnet forman un péndulo que cuelga del borde superior. */
+.colgante {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 0 1rem 2.5rem; transform-origin: 50% 0;
   transition: opacity 240ms var(--ease-in);
 }
-.is-leaving .login { opacity: 0; }
-
-/* Estrellas fijas sobre la tinta; el disco las tapa. Puntos sueltos, sin patrón repetido. */
-.login::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  --star: rgb(233 233 233 / .55); --star-dim: rgb(233 233 233 / .28);
-  background:
-    radial-gradient(circle at 7% 31%, var(--star) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 23% 9%, var(--star-dim) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 38% 22%, var(--star) 0 .8px, transparent 1.4px),
-    radial-gradient(circle at 46% 57%, var(--star-dim) 0 1.2px, transparent 1.8px),
-    radial-gradient(circle at 31% 88%, var(--star) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 4% 76%, var(--star-dim) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 61% 6%, var(--star-dim) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 88% 14%, var(--star) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 54% 94%, var(--star-dim) 0 1px, transparent 1.6px),
-    radial-gradient(circle at 96% 3%, var(--star-dim) 0 .8px, transparent 1.4px);
+.is-leaving .colgante { opacity: 0; }
+.cinta {
+  width: 42px; height: clamp(3.5rem, 13vh, 8rem);
+  background: linear-gradient(90deg, var(--accent-purple) 0 5px, var(--purple) 5px calc(100% - 5px), var(--accent-purple) calc(100% - 5px));
+}
+.gancho {
+  position: relative; z-index: 2; width: 30px; height: 44px; margin-bottom: -27px;
+  border: 4px solid var(--gray); border-radius: 9px;
+  box-shadow: 0 2px 4px rgb(0 0 0 / .5);
+}
+.gancho::before { /* remate de la cinta sobre el gancho */
+  content: ""; position: absolute; left: 50%; top: -6px; width: 42px; height: 10px; translate: -50% 0;
+  background: var(--accent-purple); border-radius: 0 0 4px 4px;
 }
 
-/* Cabecera y titular */
-.login-head { padding: 1.125rem var(--gutter) 0; }
-.login-head .brand { font-size: 1.5rem; }
-.login-head .brand-logo { height: 2.25rem; }
-
-.login-lead {
-  margin-top: 1.75rem; padding: 0 var(--gutter);
-  font-size: clamp(2.125rem, 10vw, 3rem); font-weight: 700; line-height: 1; letter-spacing: -.035em;
-  text-wrap: balance; overflow-wrap: anywhere;
+.carnet {
+  position: relative; width: min(100%, 392px); overflow: hidden;
+  background: var(--white); border-radius: 22px;
+  box-shadow: 0 1px 1px rgb(0 0 0 / .3), 0 12px 24px rgb(0 0 0 / .35), 0 40px 80px rgb(0 0 0 / .45);
 }
+.carnet-cab {
+  position: relative; display: flex; align-items: center; gap: .875rem;
+  padding: 2.75rem 1.5rem 1.25rem; background: var(--ink-2); color: var(--white);
+}
+.ranura { /* por donde pasa el gancho */
+  position: absolute; top: 14px; left: 50%; translate: -50% 0; width: 64px; height: 12px;
+  background: var(--ink); border-radius: 6px;
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / .8), 0 1px 0 rgb(233 233 233 / .12);
+}
+.foto {
+  flex: none; display: grid; place-items: center; width: 60px; height: 60px;
+  background: var(--gray-800); border-radius: 14px; box-shadow: 0 0 0 1px rgb(86 180 255 / .55);
+}
+.foto img { display: block; width: 38px; height: auto; }
+.marca { font-weight: 700; font-size: 1.5rem; letter-spacing: -.02em; line-height: 1.1; }
+.marca b { font-weight: inherit; color: var(--accent); }
+.tipo { font-size: .875rem; color: var(--gray); }
 
-/* Órbita: en móvil, franja de 150 px con el disco asomando desde abajo. */
-.orbit { height: 150px; margin-top: .25rem; overflow: hidden; }
-.orbit svg { display: block; font-family: var(--font); }
-.orbit-disc { fill: var(--ink-2); }
-.orbit-ring { fill: none; stroke: rgb(233 233 233 / .07); }
-.orbit-path { fill: none; stroke: var(--hairline); }
-.orbit-done { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; }
-.orbit-node { fill: var(--ink-2); stroke: var(--gray); stroke-width: 1.5; }
-.orbit-node.is-rest { stroke: var(--dim); }
-.orbit-node.is-past { fill: var(--accent); stroke: var(--accent); }
-.orbit-node.is-today { fill: var(--ink-2); stroke: var(--white); stroke-width: 2; }
-.orbit-day { fill: var(--text-muted); font-size: .8125rem; font-weight: 500; dominant-baseline: middle; }
-.orbit-daynum { fill: var(--text); font-weight: 600; font-size: .9375rem; font-variant-numeric: tabular-nums; }
-.orbit-day.is-rest, .orbit-day.is-rest .orbit-daynum { fill: var(--dim); }
-.orbit-day.is-today { fill: var(--white); font-weight: 600; }
-.orbit-day.is-today .orbit-daynum { fill: var(--white); }
-.orbit-week { fill: var(--text); font-size: 1.75rem; font-weight: 600; letter-spacing: -.02em; }
-.orbit-range { fill: var(--text-muted); font-size: .9375rem; }
-.orbit-now { fill: var(--accent); font-size: .8125rem; font-weight: 600; font-variant-numeric: tabular-nums; dominant-baseline: middle; }
-.orbit-ship, .orbit-ship-body { transform-box: view-box; }
-.orbit-ship circle { fill: var(--ink); stroke: var(--accent); stroke-width: 1.5; }
-
-/* Zona de acceso: en móvil continúa el disco, así el formulario queda «en tierra». */
-.login-access { flex: 1; padding: .75rem var(--gutter) 2rem; background: var(--ink-2); }
-
-.login-form { max-width: 25rem; }
-
-.login-title { font-size: 1.375rem; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
-.login-sub { margin-top: .25rem; font-size: .9375rem; color: var(--text-muted); text-wrap: pretty; }
+.carnet-cuerpo { padding: 1.5rem 1.5rem 1.625rem; }
+.carnet-cuerpo h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+.sub { margin-top: .25rem; font-size: .9375rem; color: var(--texto-2); text-wrap: pretty; }
 
 /* Siempre en el árbol (role="alert"); vacío no ocupa espacio. */
-.login-error { color: var(--danger-on-ink); font-size: .9375rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
-.login-error:not(:empty) { margin-top: 1.25rem; padding: .125rem 0 .125rem .75rem; border-left: 2px solid var(--danger-on-ink); }
-
-.login-form .field { margin-top: 1rem; }
-.login-form .login-sub + .login-error:empty + .field { margin-top: 1.5rem; }
-.login-form .field label { margin-bottom: .5rem; }
-.login-form input {
-  display: block; width: 100%; min-width: 0; min-height: 3rem; padding: .75rem .875rem;
-  font: inherit; font-size: 1rem; color: var(--text);
-  background: var(--field-bg);
-  border: 1px solid var(--field-line); border-radius: var(--radius);
-  transition: border-color 150ms var(--ease-out);
+.error {
+  margin-top: 1rem; padding: .625rem .75rem;
+  font-size: .875rem; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere;
+  color: var(--danger); background: rgb(180 35 24 / .08); border-radius: 10px;
 }
-.login-form input::placeholder { color: var(--dim); opacity: 1; }
-.login-form input:focus-visible { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: -1px; }
-.login-form[data-state="error"] input { border-color: var(--danger-on-ink); }
-.login-form[data-state="error"] input:focus-visible { border-color: var(--danger-on-ink); outline-color: var(--danger-on-ink); }
-/* Autocompletado del navegador: mantiene la caja oscura en vez del relleno claro por defecto. */
-.login-form input:-webkit-autofill,
-.login-form input:-webkit-autofill:focus {
-  -webkit-text-fill-color: var(--text); caret-color: var(--text);
-  box-shadow: inset 0 0 0 100px var(--field-bg);
+.error:empty { display: none; }
+
+.carnet .field { margin-top: 1rem; }
+.carnet input {
+  display: block; width: 100%; min-width: 0; height: 50px; padding: 0 .875rem;
+  font: inherit; font-size: 1rem; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--borde-campo); border-radius: 10px;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.carnet input::placeholder { color: rgb(17 17 17 / .62); opacity: 1; }
+.carnet input:focus-visible { outline: none; background: var(--white); border-color: var(--purple); box-shadow: 0 0 0 3px rgb(94 57 218 / .3); }
+.carnet input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.carnet input[aria-invalid="true"]:focus-visible { box-shadow: 0 0 0 3px rgb(180 35 24 / .25); }
+
+.entrar {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 100%; height: 52px; margin-top: 1.375rem; padding: 0 2.75rem;
+  font: inherit; font-weight: 600; color: var(--white);
+  background: var(--purple); border: 0; border-radius: 10px; cursor: pointer;
+  transition: transform 140ms var(--ease-out), box-shadow 150ms ease;
+}
+.entrar:active:not(:disabled) { transform: scale(.97); }
+.entrar:disabled { cursor: progress; }
+@media (hover: hover) and (pointer: fine) {
+  .entrar:hover:not(:disabled) { box-shadow: 0 0 0 3px rgb(147 122 230 / .5); }
 }
 
-/* Botón: el morado de la acción principal del portal. */
-.login-submit {
-  position: relative;
-  width: 100%; min-height: 3.25rem; margin-top: 1.5rem; padding: 0 2.75rem;
-  font-size: 1rem; background: var(--purple); color: var(--white);
-  transition-property: transform, box-shadow;
-}
-.login-submit:active:not(:disabled) { transform: scale(.97); }
-.login-submit:focus-visible { outline-color: var(--white); }
-.login-form[data-state="loading"] .login-submit:disabled { background: var(--purple); color: var(--white); border-color: transparent; cursor: progress; }
-
-/* Procesando: un punto en órbita junto al texto «Entrando…». Posición fija para no mover el texto. */
-.login-submit-spin {
+/* Procesando: un punto que gira junto a «Entrando…». Posición fija para no mover el texto. */
+.entrar-spin {
   position: absolute; right: 1.125rem; top: 50%; width: 1.125rem; height: 1.125rem; margin-top: -.5625rem;
   border: 1.5px solid rgb(255 255 255 / .35); border-radius: 50%;
   opacity: 0; transition: opacity 150ms var(--ease-out);
 }
-.login-submit-spin::after {
+.entrar-spin::after {
   content: ""; position: absolute; left: 50%; top: -3.5px; width: 6px; height: 6px; margin-left: -3px;
   border-radius: 50%; background: var(--white);
 }
-.login-form[data-state="loading"] .login-submit-spin { opacity: 1; animation: login-spin 700ms linear infinite; }
-@keyframes login-spin { to { transform: rotate(1turn); } }
+.carnet[data-state="loading"] .entrar-spin { opacity: 1; animation: entrar-giro 700ms linear infinite; }
+@keyframes entrar-giro { to { transform: rotate(1turn); } }
 
-.login-note { margin-top: 1.5rem; font-size: .875rem; color: var(--text-muted); text-wrap: pretty; }
-
-@media (hover: hover) and (pointer: fine) {
-  .login-form input:hover:not(:focus-visible) { border-color: var(--text); }
-  .login-form[data-state="error"] input:hover:not(:focus-visible) { border-color: var(--danger-on-ink); }
-  .login-page .login-submit:hover:not(:disabled) { background: var(--purple); box-shadow: 0 0 0 3px rgb(147 122 230 / .45); }
+/* Línea de corte con muescas: debajo va el talón. */
+.corte { position: relative; border-top: 2px dashed rgb(17 17 17 / .28); }
+.corte::before, .corte::after { content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); }
+.corte::before { left: -11px; }
+.corte::after { right: -11px; }
+.talon {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem 1.25rem; align-items: end;
+  padding: 1.125rem 1.5rem 1.375rem; background: var(--paper);
+}
+.nota { font-size: .8125rem; color: var(--texto-2); text-wrap: pretty; }
+.lema { margin-top: .375rem; font-size: .8125rem; font-weight: 600; color: var(--purple); }
+.barras {
+  width: 84px; height: 46px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 6px, transparent 6px 9px, var(--ink) 9px 13px, transparent 13px 15px, var(--ink) 15px 16px, transparent 16px 21px);
 }
 
-/* Escritorio: formulario a la izquierda sobre la tinta; el disco ocupa la derecha y se sale del borde. */
-@media (min-width: 1240px) {
-  .login-page { --field-bg: var(--ink-2); }
-  .login { padding: 0 0 3rem clamp(3rem, 6.5vw, 6rem); }
-  .login-head { padding: 1.75rem 0 0; }
-  .login-head .brand { font-size: 1.75rem; }
-  .login-head .brand-logo { height: 2.5rem; }
+@media (max-height: 760px) { .cinta { height: 2.5rem; } }
 
-  .login-lead {
-    margin-top: auto; padding: 2rem 0 0; max-width: 8.5em;
-    font-size: clamp(3rem, 4.4vw, 4rem); line-height: .98;
-  }
-  .login-access { flex: none; margin-bottom: auto; padding: 2.25rem 0 0; background: none; }
-
-  .orbit {
-    position: absolute; z-index: -1; right: 0; top: 50%; transform: translateY(-50%);
-    width: min(62vw, 100vh); width: min(62vw, 100svh);
-    height: auto; aspect-ratio: 1; margin: 0;
+/* Un solo gesto al cargar: el carnet se balancea y queda quieto. */
+@media (prefers-reduced-motion: no-preference) {
+  .colgante { animation: balanceo 1100ms cubic-bezier(0.3, 0, 0.3, 1) both; }
+  @keyframes balanceo {
+    0% { transform: rotate(5deg); }
+    35% { transform: rotate(-2.4deg); }
+    65% { transform: rotate(1deg); }
+    85% { transform: rotate(-.3deg); }
+    100% { transform: rotate(0); }
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .login { transition: none; }
-  /* Sin giro: el anillo queda fijo y el texto «Entrando…» sigue indicando el estado. */
-  .login-form[data-state="loading"] .login-submit-spin { animation: none; }
+  .colgante { transition: none; }
+  .carnet[data-state="loading"] .entrar-spin { animation: none; }
 }

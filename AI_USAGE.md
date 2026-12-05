@@ -190,6 +190,14 @@ Este archivo registra las asistencias de IA que intervienen en el proyecto, incl
 - Cambio: login completo sobre tinta, como la app. La agenda de ejemplo se reemplaza por una órbita semanal en SVG: los siete días sobre el arco de un disco, el tramo recorrido en celeste, el casco de Campuslands en la hora real y «Semana N» en el centro, todo con fechas reales (sin talleres inventados). Campos oscuros con foco celeste, botón morado, indicador de carga en órbita dentro del botón; una sola animación de entrada y sin animaciones con movimiento reducido. Contrato del formulario y lógica de login.js sin cambios. Archivos: frontend/index.html, frontend/css/login.css, frontend/js/login-agenda.js y frontend/js/login.js (solo el import).
 - Validaciones aplicadas: node --check, asserts de la lógica de semanas (cambio de año, semana 1), capturas con Edge a 320–1920 px y zoom 200 % sin desborde, estados de foco, carga, error (incluido un mensaje largo) y movimiento reducido, e inicio de sesión contra la API simulada hasta app.html#/inicio. Solo probado en Chromium.
 
+## 2026-12-04 — Login «Carnet de camper» (rama feat/frontend-integrado)
+
+- Agente/modelo: Claude Code (Claude Opus 5.5); la propuesta visual se generó con Fable 5.2 entre cuatro alternativas.
+- Prompts utilizados: «el login aun se ve muy vibe coding, dale mas personalidad»; «no me gusta, dame mas propuestas para el login»; «me quedo con el carnet».
+- Archivos intervenidos: frontend/index.html, frontend/css/login.css, frontend/js/login.js, frontend/js/login-agenda.js (eliminado), AI_USAGE.md.
+- Cambios: el formulario pasa a ser un carnet que cuelga de una cinta (cabecera con el casco y CampusTech, cuerpo con los campos, talón con la nota de que no hay registro público). Se retira la órbita de la semana. Se mantiene el contrato de login.js (estados idle, loading y error; POST /api/auth/login; TokenResponse).
+- Validaciones aplicadas: node --check de login.js; Playwright con Edge contra la API simulada a 1440 y 390 px: sin desbordamiento horizontal, error 401 mostrado en el carnet y login correcto que llega a app.html#/inicio. No se probó contra el backend real.
+
 ---
 
 # Registro de la rama brayan-frontend-admin (administración)

@@ -1,6 +1,5 @@
 import { request } from './api.js';
 import { saveSession, getSession } from './session.js';
-import { startOrbit } from './login-agenda.js';
 
 if (getSession()?.token) location.replace('app.html');
 
@@ -62,5 +61,3 @@ form.addEventListener('submit', async (event) => {
     form.elements.password.focus();
   }
 });
-
-startOrbit(document.getElementById('orbit'));
