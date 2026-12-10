@@ -964,3 +964,30 @@ Año 2026.
     <strong>CampusTech</strong><br>
     Conectando el aprendizaje con la tecnología.
 </p>
+
+
+## Examen 
+
+Calificación Rápida de Talleres Finalizados
+
+Alcance: 1 entidad simple, 1 POST con Bean Validation y 1 consulta derivada.
+
+
+Requerimientos Técnicos
+
+1.  Entidad (WorkshopRating): Crear una entidad con id, score (Integer), comment (String, máximo 200 caracteres) y relación @ManyToOne con Workshop y User.
+
+
+2. DTO (record): Crear RatingRequest(@NotNull @Min(1) @Max(5) Integer score, @Size(max = 200) String comment).
+
+
+3. Endpoint (POST /api/workshops/{workshopId}/ratings — Solo USER):
+
+
+    Verificar que el taller exista (404) y que su estado sea FINALIZADO; de lo contrario, responder 409 Conflict.
+
+
+    Verificar mediante consulta derivada en el repositorio (existsByUserIdAndWorkshopId) que el usuario haya estado inscrito en ese taller (409 Conflict si no estuvo inscrito).
+
+
+    Guardar la calificación y retornar 201 Created.
