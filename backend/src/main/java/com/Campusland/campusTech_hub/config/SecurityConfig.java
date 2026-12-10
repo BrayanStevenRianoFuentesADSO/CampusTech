@@ -29,78 +29,84 @@ import java.time.Instant;
 public class SecurityConfig {
 
     @Bean
-    public PasswordEncoder passwordEncoder(){
+    public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService, PasswordEncoder passwordEncoder){
-        DaoAuthenticationProvider daoAuthenticationProvider= new DaoAuthenticationProvider(userDetailsService);
+    public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService,
+            PasswordEncoder passwordEncoder) {
+        DaoAuthenticationProvider daoAuthenticationProvider = new DaoAuthenticationProvider(userDetailsService);
         daoAuthenticationProvider.setPasswordEncoder(passwordEncoder);
 
         return daoAuthenticationProvider;
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationProvider authenticationProvider){
-        ProviderManager providerManager= new ProviderManager(authenticationProvider);
+    public AuthenticationManager authenticationManager(AuthenticationProvider authenticationProvider) {
+        ProviderManager providerManager = new ProviderManager(authenticationProvider);
 
-        return  providerManager;
+        return providerManager;
     }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
-                                                   JwtAuthenticationFilter jwtAuthenticationFilter,
-                                                   AuthenticationProvider authenticationProvider,
-                                                   JsonMapper jsonMapper)
-                                                    throws Exception{
-        http.csrf(csrf->csrf.disable());
+            JwtAuthenticationFilter jwtAuthenticationFilter,
+            AuthenticationProvider authenticationProvider,
+            JsonMapper jsonMapper)
+            throws Exception {
+        http.csrf(csrf -> csrf.disable());
 
-        http.sessionManagement(session-> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
-        http.formLogin(login->login.disable());
+        http.formLogin(login -> login.disable());
 
-        http.httpBasic(httpBasic->httpBasic.disable());
+        http.httpBasic(httpBasic -> httpBasic.disable());
 
         http.cors(Customizer.withDefaults());
 
-        http.authorizeHttpRequests(auth->auth
+        http.authorizeHttpRequests(auth -> auth
 
                 .dispatcherTypeMatchers(DispatcherType.ERROR)
                 .permitAll()
-                
-                .requestMatchers("/swagger-ui.html","/swagger-ui/**","/v3/api-docs","/v3/api-docs/**")
+
+                .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**")
                 .permitAll()
 
-                .requestMatchers(HttpMethod.POST,"/api/auth/login")
+                .requestMatchers(HttpMethod.POST, "/api/auth/login")
                 .permitAll()
 
-                .requestMatchers(HttpMethod.POST, "/api/users","/api/workshops")
-                .hasRole("ADMIN")//crear usuarios y talleres
+                .requestMatchers(HttpMethod.POST, "/api/users", "/api/workshops")
+                .hasRole("ADMIN")// crear usuarios y talleres
 
-                .requestMatchers(HttpMethod.PUT,"/api/workshops/{id}")
-                .hasRole("ADMIN")//editar taller
+                .requestMatchers(HttpMethod.PUT, "/api/workshops/{id}")
+                .hasRole("ADMIN")// editar taller
 
                 .requestMatchers(HttpMethod.PATCH, "/api/workshops/{id}/status")
-                .hasRole("ADMIN")//cambiar estado
+                .hasRole("ADMIN")// cambiar estado
 
-                .requestMatchers(HttpMethod.GET,"/api/workshops/{workshopId}/enrollments")
-                .hasRole("ADMIN")//consultar asistentes
+                .requestMatchers(HttpMethod.GET, "/api/workshops/{workshopId}/enrollments")
+                .hasRole("ADMIN")// consultar asistentes
 
-                .requestMatchers(HttpMethod.GET,"/api/enrollments/my")
-                .hasRole("USER")//consultar mis inscripciones
+                .requestMatchers(HttpMethod.GET, "/api/enrollments/my")
+                .hasRole("USER")// consultar mis inscripciones
 
                 .requestMatchers(HttpMethod.DELETE, "/api/workshops/{workshopId}/enroll")
-                .hasRole("USER")//cancelar inscripcion
+                .hasRole("USER")// cancelar inscripcion
 
-                .requestMatchers(HttpMethod.POST,"/api/workshops/{workshopId}/enroll")
-                .hasRole("USER")//inscribirse a un taller
+                .requestMatchers(HttpMethod.POST, "/api/workshops/{workshopId}/enroll")
+                .hasRole("USER")// inscribirse a un taller
 
-                .requestMatchers(HttpMethod.GET,"/api/workshops")
-                .hasAnyRole("ADMIN","USER")//consultar todos los talleres y filtrar
+                .requestMatchers(HttpMethod.GET, "/api/workshops")
+                .hasAnyRole("ADMIN", "USER")// consultar todos los talleres y filtrar
 
                 .requestMatchers(HttpMethod.GET, "/api/workshops/{id}")
-                .hasAnyRole("ADMIN","USER")//consultar un taller especifico
+                .hasAnyRole("ADMIN", "USER")// consultar un taller especifico
+
+                .requestMatchers(HttpMethod.POST, "/api/workshops/{workshopId}/reviews")
+                .hasRole("USER")
+                .requestMatchers(HttpMethod.GET, "/api/workshops/{workshopId}/reviews")
+                .hasAnyRole("ADMIN", "USER")
 
                 .anyRequest().denyAll()
 
@@ -109,8 +115,7 @@ public class SecurityConfig {
         http.authenticationProvider(authenticationProvider);
         http.addFilterBefore(
                 jwtAuthenticationFilter,
-                UsernamePasswordAuthenticationFilter.class
-        );
+                UsernamePasswordAuthenticationFilter.class);
         http.exceptionHandling(exception -> exception
                 .authenticationEntryPoint((request, response, authException) -> {
 
@@ -118,13 +123,12 @@ public class SecurityConfig {
                     response.setContentType("application/json");
                     response.setCharacterEncoding("UTF-8");
 
-                    ApiErrorResponse error= new ApiErrorResponse(
+                    ApiErrorResponse error = new ApiErrorResponse(
                             Instant.now(),
                             HttpStatus.UNAUTHORIZED.value(),
                             HttpStatus.UNAUTHORIZED.getReasonPhrase(),
                             "Debe autenticarse para acceder a este recurso",
-                            request.getRequestURI()
-                    );
+                            request.getRequestURI());
 
                     response.getWriter().write(jsonMapper.writeValueAsString(error));
 
@@ -135,23 +139,23 @@ public class SecurityConfig {
                     response.setContentType("application/json");
                     response.setCharacterEncoding("UTF-8");
 
-                    ApiErrorResponse error= new ApiErrorResponse(
+                    ApiErrorResponse error = new ApiErrorResponse(
                             Instant.now(),
                             HttpStatus.FORBIDDEN.value(),
                             HttpStatus.FORBIDDEN.getReasonPhrase(),
                             "No tienes permisos",
-                            request.getRequestURI()
-                    );
+                            request.getRequestURI());
 
                     response.getWriter().write(jsonMapper.writeValueAsString(error));
-                })
-        );
-        return  http.build();
+                }));
+        return http.build();
     }
 
     @Bean
-    public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(JwtAuthenticationFilter jwtAuthenticationFilter){
-        FilterRegistrationBean<JwtAuthenticationFilter> register= new FilterRegistrationBean<>(jwtAuthenticationFilter);
+    public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(
+            JwtAuthenticationFilter jwtAuthenticationFilter) {
+        FilterRegistrationBean<JwtAuthenticationFilter> register = new FilterRegistrationBean<>(
+                jwtAuthenticationFilter);
         register.setEnabled(false);
         return register;
     }
