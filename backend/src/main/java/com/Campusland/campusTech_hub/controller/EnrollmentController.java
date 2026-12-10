@@ -26,7 +26,9 @@ import java.util.List;
         name = "Inscripciones",
         description = "Gestión de inscripciones, cupos y asistentes a talleres"
 )
+
 @SecurityRequirement(name = "bearerAuth")
+
 public class EnrollmentController {
 
     private final EnrollmentService enrollmentService;
@@ -55,6 +57,25 @@ public class EnrollmentController {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(response);
     }
+
+    @GetMapping("workshops/{workshopId}/enroll/{userId}/attendance")
+    @Operation(summary = "Buscar inscripcion de usuario",
+            description= "permite a un ADMIN buscar la inscripcion de un usuario en un taller"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Inscripcion encontrada"),
+            @ApiResponse(responseCode = "401", description = "Usuario no autenticado"),
+            @ApiResponse(responseCode = "403", description = "Acceso denegado"),
+            @ApiResponse(responseCode = "404", description = "Taller o usuario no encontrado"),
+
+    })
+    public ResponseEntity<EnrollmentAttendeeResponse>(
+            @PathVariable("workshopId") Long workshopId,
+    Authentication authentication){
+        EnrollmentAttendeeResponse response=
+    }
+
+
 
     @GetMapping("/enrollments/my")
     @Operation(
