@@ -52,6 +52,17 @@ CREATE TABLE IF NOT EXISTS `workshop_resources` (
   CONSTRAINT `FK94248bvncj4oriiwtb66urjqc` FOREIGN KEY (`workshop_id`) REFERENCES `workshops` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+CREATE TABLE IF NOT EXISTS `workshop_ratings` (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    score INT NOT NULL,
+    comment VARCHAR(200) NULL,
+    workshop_id BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_workshop_ratings_workshop FOREIGN KEY (workshop_id) REFERENCES workshops (id),
+    CONSTRAINT fk_workshop_ratings_user FOREIGN KEY (user_id) REFERENCES users (id)
+);
+
 -- Datos de demo (usuarios, talleres e inscripciones)
 INSERT  IGNORE INTO `users` (`id`, `email`, `name`, `password_hash`, `role`) VALUES (1,'admin@campustech.com','Administrador','$2a$10$c7UP4B2GwEAPfNBuijLHdeyfSWxj03EVDU9Db9l/6HwmOpTy5mSi6','ADMIN'),(2,'camper@campustech.com','Camper de Prueba','$2a$10$3PR.eBc16CZduTmV2hV.nOcK34gkwCNOO7rBoiWH2p25IDzLHP.jS','USER'),(3,'valentina.rojas@campustech.com','Valentina Rojas','$2a$10$CuDzZ2OlZcZ8GGnV8WNqq.VrWpZsGtf5ExNUmYqtumOZ1/K7azXHy','USER'),(4,'santiago.perez@campustech.com','Santiago Pérez','$2a$10$xD67LMDGtxz69ZfgzYz5oeZAwysODWgnNgLoHfeqDjcQz2lLrhRne','USER'),(5,'mariana.gomez@campustech.com','Mariana Gómez','$2a$10$z/VSuOIlBvZll3Nmyor0EuoIoSU/vn/cVidtEgXMgbT6NUQnQ.aia','USER'),(6,'andres.castillo@campustech.com','Andrés Castillo','$2a$10$ZSItfSoBLO0AIk/VaiDJWuKa3SsvuB3FDJ5ORh0XpIOk2pPdkqCE2','USER'),(7,'laura.martinez@campustech.com','Laura Martínez','$2a$10$kNrbZ2c0Zn472ISoN5WHjek36g9Lg1SVjxjFenG92s/8e9nElue86','USER'),(8,'julian.herrera@campustech.com','Julián Herrera','$2a$10$psJY3UjYcovJL74clC/jWuTv83JMCP4LxahE12WkrR3i6juf9oG8K','USER');
 INSERT  IGNORE INTO `workshops` (`id`, `category`, `description`, `max_capacity`, `mentor_name`, `occupied_slots`, `scheduled_at`, `status`, `title`) VALUES (17,'Backend','Crea tu primera API REST con Spring Boot, JPA y MySQL.',25,'Carlos Ramírez',4,'2026-12-09 08:00:00.000000','PROGRAMADO','Spring Boot desde cero'),(18,'Backend','Autenticación sin estado con Spring Security y tokens JWT.',20,'Diana López',2,'2026-12-10 14:00:00.000000','PROGRAMADO','Seguridad con JWT'),(19,'Frontend','ES6+, módulos, fetch y async/await aplicados a un proyecto real.',30,'Felipe Torres',3,'2026-12-11 08:00:00.000000','PROGRAMADO','JavaScript moderno'),(20,'Frontend','Flexbox, Grid y variables CSS para interfaces limpias y responsivas.',18,'Natalia Suárez',1,'2026-12-12 10:00:00.000000','PROGRAMADO','Diseño de interfaces con CSS'),(21,'Herramientas','Ramas, pull requests, revisiones y resolución de conflictos.',3,'Ricardo Mendoza',3,'2026-12-13 09:00:00.000000','PROGRAMADO','Git y GitHub en equipo'),(22,'DevOps','Contenedores, imágenes y docker compose para tu entorno local.',15,'Paola Jiménez',2,'2026-12-15 15:00:00.000000','PROGRAMADO','Docker para desarrolladores'),(23,'Bases de datos','Normalización, relaciones y consultas eficientes en MySQL.',22,'Héctor Vargas',2,'2026-12-16 08:00:00.000000','PROGRAMADO','SQL y modelado de datos'),(24,'Habilidades blandas','Vocabulario y lectura de documentación técnica en inglés.',12,'Sofía Navarro',2,'2026-12-17 16:00:00.000000','CANCELADO','Inglés técnico para devs');

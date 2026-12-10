@@ -16,6 +16,10 @@ public interface EnrollmentRepository
             Long userId, Long workshopId
     );
 
+    boolean existsByUserIdAndWorkshopId(
+            Long userId, Long workshopId
+    );
+
     Optional<Enrollment> findByUser_IdAndWorkshop_Id(
             Long userId, Long workshopId
     );
