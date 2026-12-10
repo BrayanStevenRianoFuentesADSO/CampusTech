@@ -36,6 +36,10 @@ public class Enrollment {
     @Column(name = "enrolled_at", nullable = false, updatable = false)
     private LocalDateTime enrolledAt;
 
+    @Column(name = "attended", nullable = false)
+    private boolean attended=false;
+
+
     public Enrollment(User user, Workshop workshop) {
         this.user = user;
         this.workshop = workshop;
