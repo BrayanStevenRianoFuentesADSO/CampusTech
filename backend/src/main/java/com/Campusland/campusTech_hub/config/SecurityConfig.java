@@ -96,6 +96,12 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST,"/api/workshops/{workshopId}/enroll")
                 .hasRole("USER")//inscribirse a un taller
 
+                .requestMatchers(HttpMethod.POST,"/api/workshops/{workshopId}/resources")
+                .hasRole("ADMIN")//agregar material de apoyo
+
+                .requestMatchers(HttpMethod.GET,"/api/workshops/{workshopId}/resources")
+                .hasAnyRole("ADMIN","USER")//listar material de apoyo
+
                 .requestMatchers(HttpMethod.GET,"/api/workshops")
                 .hasAnyRole("ADMIN","USER")//consultar todos los talleres y filtrar
 
