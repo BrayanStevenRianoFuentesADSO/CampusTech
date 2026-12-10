@@ -1,0 +1,157 @@
+GUIA PARA ENCENDER CAMPUSTECH
+
+1. Abrir Docker Desktop y esperar "Engine running".
+
+2. Encender MySQL:
+docker start campustech-mysql
+
+3. Encender el backend (terminal 1, dejarla abierta):
+cd "C:\Users\solan\Documents\proyectos\springboot\proyecto springboot\CampusTech\backend"
+.\gradlew.bat bootRun
+
+4. Encender el frontend (terminal 2, dejarla abierta):
+cd "C:\Users\solan\Documents\proyectos\springboot\proyecto springboot\CampusTech\frontend"
+python -m http.server 5500
+
+5. Abrir en el navegador:
+http://localhost:5500
+
+Admin: admin@campustech.com / AdminCampus2026!
+API: http://localhost:8080
+Swagger: http://localhost:8080/swagger-ui/index.html
+
+APAGAR
+Ctrl + C en las dos terminales
+docker stop campustech-mysql
+
+SI EL PUERTO 8080 ESTA OCUPADO
+Stop-Process -Id (Get-NetTCPConnection -LocalPort 8080 -State Listen).OwningProcess
+
+
+============================================================
+LINUX (OTRO EQUIPO, PRIMERA VEZ)
+============================================================
+Probado como referencia para Ubuntu/Debian. En Fedora cambia "apt" por "dnf".
+Todos los comandos van en la terminal de Linux (bash).
+
+1. Instalar lo necesario (una sola vez):
+sudo apt update
+sudo apt install -y git openjdk-21-jdk docker.io python3
+sudo usermod -aG docker $USER
+(cerrar sesion y volver a entrar para usar docker sin sudo)
+
+Comprobar:
+java -version      -> debe decir 21
+docker --version
+
+2. Traer el proyecto en la rama del taller:
+git clone https://github.com/BrayanStevenRianoFuentesADSO/CampusTech.git
+cd CampusTech
+git switch feat/taller-preparatorio
+
+3. Crear el contenedor de MySQL (solo la primera vez).
+Cambia CLAVE_ROOT y CLAVE_CAMPUS por claves tuyas:
+docker run -d --name campustech-mysql \
+  -e MYSQL_ROOT_PASSWORD=CLAVE_ROOT \
+  -e MYSQL_DATABASE=CampusTech_db \
+  -e MYSQL_USER=campus \
+  -e MYSQL_PASSWORD=CLAVE_CAMPUS \
+  -p 3306:3306 \
+  -v campustech_mysql_data:/var/lib/mysql \
+  mysql:8.0
+
+4. Crear el archivo .env del backend (no esta en git):
+cd backend
+cp .env.example .env
+nano .env
+
+Valores para rellenar:
+DB_URL=jdbc:mysql://localhost:3306/CampusTech_db
+DB_USER=campus
+DB_PASSWORD=CLAVE_CAMPUS            (la misma del paso 3)
+ADMIN_NAME=Administrador
+ADMIN_EMAIL=admin@campustech.com
+ADMIN_PASSWORD=una clave para el admin
+JWT_SECRET_BASE64=el resultado de:  openssl rand -base64 48
+JWT_ISSUER=campustech
+JWT_AUDIENCE=campustech
+JWT_TTL_SECONDS=3600
+(CORS_ALLOWED_ORIGINS se deja como viene)
+
+Guardar en nano: Ctrl+O, Enter, Ctrl+X.
+
+5. Dar permiso de ejecucion a Gradle (solo la primera vez):
+chmod +x gradlew
+
+------------------------------------------------------------
+LINUX: ENCENDER (CADA VEZ)
+------------------------------------------------------------
+1. Encender MySQL:
+docker start campustech-mysql
+
+2. Encender el backend (terminal 1, dejarla abierta):
+cd CampusTech/backend
+./gradlew bootRun
+
+La primera vez descarga dependencias y tarda unos minutos.
+Esta listo cuando aparece "Started CampusTechHubApplication".
+
+3. Encender el frontend (terminal 2, dejarla abierta).
+En Linux el comando de Python se llama python3 (no python):
+cd CampusTech/frontend
+python3 -m http.server 5500
+
+ALTERNATIVAS SI NO HAY PYTHON (elige una):
+
+a) Con Docker, que ya esta instalado (no hace falta nada mas):
+   cd CampusTech/frontend
+   docker run --rm --name campustech-front -p 5500:80 \
+     -v "$PWD":/usr/share/nginx/html:ro nginx:alpine
+   (Ctrl+C para apagarlo)
+
+b) Con Node.js:
+   cd CampusTech/frontend
+   npx serve -l 5500 .
+
+c) Con PHP:
+   cd CampusTech/frontend
+   php -S localhost:5500
+
+Importante: el frontend debe quedar en el puerto 5500, porque el
+backend solo acepta peticiones (CORS) desde localhost:5500.
+
+4. Abrir en el navegador:
+http://localhost:5500
+
+API: http://localhost:8080
+Swagger: http://localhost:8080/swagger-ui/index.html
+Admin: el ADMIN_EMAIL y ADMIN_PASSWORD que pusiste en el .env
+
+------------------------------------------------------------
+LINUX: DATOS DE DEMO (OPCIONAL)
+------------------------------------------------------------
+datos-demo.sql no esta en git: copialo a la carpeta CampusTech del
+otro equipo (USB, correo, etc.). Cargalo DESPUES de encender el
+backend una vez, porque el backend crea las tablas:
+docker exec -i campustech-mysql mysql -ucampus -pCLAVE_CAMPUS CampusTech_db < datos-demo.sql
+
+------------------------------------------------------------
+LINUX: APAGAR
+------------------------------------------------------------
+Ctrl + C en las dos terminales
+docker stop campustech-mysql
+
+------------------------------------------------------------
+LINUX: PROBLEMAS COMUNES
+------------------------------------------------------------
+- "permission denied" con docker:
+  falta el paso de usermod; cierra sesion y vuelve a entrar,
+  o antepon sudo a los comandos docker.
+- "./gradlew: Permission denied":
+  chmod +x gradlew
+- Puerto 3306 ocupado (ya hay un MySQL instalado en el equipo):
+  sudo systemctl stop mysql
+- Puerto 8080 ocupado:
+  sudo kill $(sudo lsof -t -i:8080)
+- El JWT falla al arrancar ("secret" muy corto):
+  genera uno nuevo con  openssl rand -base64 48
