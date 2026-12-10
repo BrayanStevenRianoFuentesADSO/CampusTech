@@ -37,7 +37,6 @@ public class SecurityConfig {
     public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService, PasswordEncoder passwordEncoder){
         DaoAuthenticationProvider daoAuthenticationProvider= new DaoAuthenticationProvider(userDetailsService);
         daoAuthenticationProvider.setPasswordEncoder(passwordEncoder);
-
         return daoAuthenticationProvider;
     }
 
@@ -95,6 +94,11 @@ public class SecurityConfig {
 
                 .requestMatchers(HttpMethod.POST,"/api/workshops/{workshopId}/enroll")
                 .hasRole("USER")//inscribirse a un taller
+
+                // examen 
+                .requestMatchers(HttpMethod.POST, "/api/workshops/{workshopId}/ratings")
+                .hasRole("USER")//calificar un taller finalizado
+                //
 
                 .requestMatchers(HttpMethod.POST,"/api/workshops/{workshopId}/resources")
                 .hasRole("ADMIN")//agregar material de apoyo
