@@ -23,7 +23,7 @@ import lombok.NoArgsConstructor;
                 columnNames = {"user_id", "workshop_id"}))
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Review {
+public class WorkshopRating {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -46,7 +46,7 @@ public class Review {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    public Review(User user, Workshop workshop, Integer rating, String comment) {
+    public WorkshopRating(User user, Workshop workshop, Integer rating, String comment) {
         if (rating == null || rating < 1 || rating > 5) {
             throw new IllegalArgumentException("La calificación debe estar entre 1 y 5");
         }
