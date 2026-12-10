@@ -128,12 +128,13 @@ Swagger: http://localhost:8080/swagger-ui/index.html
 Admin: el ADMIN_EMAIL y ADMIN_PASSWORD que pusiste en el .env
 
 ------------------------------------------------------------
-LINUX: DATOS DE DEMO (OPCIONAL)
+LINUX: BASE DE DATOS COMPLETA (OPCIONAL)
 ------------------------------------------------------------
-datos-demo.sql no esta en git: copialo a la carpeta CampusTech del
-otro equipo (USB, correo, etc.). Cargalo DESPUES de encender el
-backend una vez, porque el backend crea las tablas:
-docker exec -i campustech-mysql mysql -ucampus -pCLAVE_CAMPUS CampusTech_db < datos-demo.sql
+campustech-db-completo.sql (en la raiz del repo) crea las tablas y
+carga los datos de demo (usuarios, talleres e inscripciones).
+Se puede correr antes o despues de encender el backend, y es seguro
+correrlo varias veces. Desde la carpeta CampusTech:
+docker exec -i campustech-mysql mysql -ucampus -pCLAVE_CAMPUS < campustech-db-completo.sql
 
 ------------------------------------------------------------
 LINUX: APAGAR
