@@ -37,7 +37,7 @@ public class Enrollment {
     private LocalDateTime enrolledAt;
 
     @Column(name = "attended", nullable = false)
-    private boolean attended=false;
+    private Boolean attended=false;
 
 
     public Enrollment(User user, Workshop workshop) {
