@@ -27,10 +27,15 @@ public class User {
      @Enumerated(EnumType.STRING)
      private Role role;
 
+     @Column(nullable = false)
+     private Boolean active= true;
+
     public User(String name, String email, String passwordHash, Role role) {
         this.name = name;
         this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
     }
+
+    public void updateUserStatus
 }
