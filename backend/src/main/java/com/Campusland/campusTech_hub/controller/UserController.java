@@ -49,12 +49,13 @@ public class UserController {
     }
 
     @PatchMapping
-    @Operation(summary = "actualziar estado")
-    @ApiResponse({
+    @Operation(summary = "actualziar estado", description = "actualizar el estado")
+    @ApiResponses({
              @ApiResponse(responseCode = "200",description = "ok"),
             @ApiResponse(responseCode = "404", description = "fallo")
     })
     public ResponseEntity<UserResponse> validar(@Valid @RequestBody UserStatusRequest request){
-        UserResponse response=
+        UserResponse response= userService.validar(request);
+        return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 }
