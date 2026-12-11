@@ -37,5 +37,7 @@ public class User {
         this.role = role;
     }
 
-    public void updateUserStatus
+    public void updateUserStatus(Boolean active){
+        this.active= active;
+    }
 }

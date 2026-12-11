@@ -964,3 +964,5 @@ Año 2026.
     <strong>CampusTech</strong><br>
     Conectando el aprendizaje con la tecnología.
 </p>
+
+![alt text](image.png)
