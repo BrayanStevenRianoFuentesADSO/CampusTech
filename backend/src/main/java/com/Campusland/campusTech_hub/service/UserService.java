@@ -56,10 +56,14 @@ public class UserService {
     }
 
     @Transactional
-    public UserStatusResponse validar (@Valid  UserStatusRequest request){
+    public UserStatusResponse validar (@Valid  UserStatusRequest request, User s){
         Boolean estado= request.active();
+        return
     }
 
+    private UserStatusResponse toresponse(UserStatusResponse response){
+        return new UserStatusResponse(user.getActive());
+    }
     private UserResponse toResponse(User user){
         return new UserResponse(user.getId(),user.getName(), user.getEmail(),user.getRole(),user.getActive());
     }
