@@ -37,6 +37,7 @@ public class User {
         this.role = role;
     }
 
+    @Transient
     public void updateUserStatus(Boolean active){
         this.active= active;
     }

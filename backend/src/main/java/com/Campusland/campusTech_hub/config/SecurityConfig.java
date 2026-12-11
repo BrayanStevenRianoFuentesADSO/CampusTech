@@ -87,6 +87,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET,"/api/workshops/{workshopId}/enrollments")
                 .hasRole("ADMIN")//consultar asistentes
 
+                .requestMatchers(HttpMethod.PUT,"/api/users/{userId}/status")
+                .hasRole("ADMIN")//editar taller
+
                 .requestMatchers(HttpMethod.GET,"/api/enrollments/my")
                 .hasRole("USER")//consultar mis inscripciones
 

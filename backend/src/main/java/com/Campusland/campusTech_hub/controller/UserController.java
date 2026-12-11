@@ -3,6 +3,7 @@ package com.Campusland.campusTech_hub.controller;
 import com.Campusland.campusTech_hub.dto.UserRequest;
 import com.Campusland.campusTech_hub.dto.UserResponse;
 import com.Campusland.campusTech_hub.dto.UserStatusRequest;
+import com.Campusland.campusTech_hub.entity.User;
 import com.Campusland.campusTech_hub.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -50,8 +51,8 @@ public class UserController {
     @PatchMapping
     @Operation(summary = "actualziar estado")
     @ApiResponse({
-             @ApiResponse(responseCode = "200"),
-            @ApiResponse(responseCode = "404")
+             @ApiResponse(responseCode = "200",description = "ok"),
+            @ApiResponse(responseCode = "404", description = "fallo")
     })
     public ResponseEntity<UserResponse> validar(@Valid @RequestBody UserStatusRequest request){
         UserResponse response=
